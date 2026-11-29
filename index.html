@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Ski Media</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -181,6 +181,8 @@ nav button{font-size:10.5px;padding:8px 0}
 .spd{display:flex;justify-content:center;gap:6px;margin:12px 0 0}
 .spd i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .25s,background .25s}
 .spd i.on{width:20px;background:var(--red)}
+html,body{overflow-x:hidden;max-width:100%}#scr{overflow-x:hidden}
+input,select,textarea{font-size:16px}
 body.tv{flex-direction:row;font-size:20px}
 body.tv #scr{flex:1;min-width:0}
 body.tv nav{order:-1;flex-direction:column;justify-content:center;width:110px;height:calc(100vh - 28px);box-sizing:border-box;overflow:hidden;margin:14px 0 14px 14px;padding:8px 6px;gap:4px;border-radius:28px}
@@ -1173,6 +1175,18 @@ if(go(D[0],D[1]))e.preventDefault()});
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.htab){S.hideTabs=S.hideTabs||{};S.hideTabs[e.target.dataset.htab]=e.target.checked;save();render();return}if(e.target.id==="tvm"){S.tvmode=e.target.value;save();render()}});
 })();
 
+
+/* actor faces: fill missing photos from Wikipedia */
+(function(){let cache={};try{cache=JSON.parse(localStorage.getItem("skifaces")||"{}")}catch(e){}
+const JOB=/actor|actress|director|producer|writer|screenwriter|filmmaker|comedian|singer|model|presenter|personality/i;
+function setImg(el,u){el.style.backgroundImage="url("+u+")";el.textContent=""}
+async function look(n){if(n in cache)return cache[n];let u="";
+try{const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(n.replace(/ /g,"_"))+"?redirect=true");if(r.ok){const d=await r.json();if(d.type!=="disambiguation"&&d.thumbnail&&d.thumbnail.source&&JOB.test((d.description||"")+" "+(d.extract||"").slice(0,200)))u=d.thumbnail.source}}catch(e){return""}
+cache[n]=u;try{localStorage.setItem("skifaces",JSON.stringify(cache))}catch(e){}return u}
+let busy=0;async function fill(){if(busy)return;busy=1;try{const els=[...document.querySelectorAll(".cm .cmi:not([data-f])")].filter(e=>!e.style.backgroundImage);
+for(const e of els){e.dataset.f="1";const b=e.parentNode.querySelector("b");if(!b)continue;const u=await look(b.textContent.trim());if(u&&e.isConnected)setImg(e,u)}}finally{busy=0}}
+let t=null;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(fill,250)}).observe(document.body,{childList:true,subtree:true});
+})();
 window.__skiBack=function(){try{if(closeTrailer())return 1;if(document.getElementById("tvp")){tvClose();return 1}if(document.getElementById("vodd")){vodClose();return 1}if(history.state&&history.state.pv){history.back();return 1}if(view!==null&&view!==undefined){view=null;render();return 1}}catch(e){}return 0};
 render();
 (function(){const b=document.getElementById("boot");if(!b)return;let done=0;
