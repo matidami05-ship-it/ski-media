@@ -266,6 +266,37 @@ jobs:
           security find-identity -v -p codesigning "$KC" | head -5
           rm -rf "$T"
 
+      - name: Register bundle ID (once)
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          cat > "$RUNNER_TEMP/bid.rb" <<'RUBY'
+          require "openssl"; require "base64"; require "json"; require "net/http"
+          def b64(s) Base64.urlsafe_encode64(s, padding: false) end
+          key = OpenSSL::PKey::EC.new(File.read(ENV["KEY_PATH"]))
+          now = Time.now.to_i
+          input = b64({ alg: "ES256", kid: ENV["ASC_KEY_ID"], typ: "JWT" }.to_json) + "." + b64({ iss: ENV["ASC_ISSUER_ID"], iat: now, exp: now + 600, aud: "appstoreconnect-v1" }.to_json)
+          asn = OpenSSL::ASN1.decode(key.sign(OpenSSL::Digest::SHA256.new, input))
+          jwt = input + "." + b64(asn.value.map { |i| i.value.to_s(2).rjust(32, "\x00") }.join)
+          def call(m, path, jwt, body = nil)
+            uri = URI("https://api.appstoreconnect.apple.com" + path)
+            req = (m == :get ? Net::HTTP::Get : Net::HTTP::Post).new(uri)
+            req["Authorization"] = "Bearer #{jwt}"; req["Content-Type"] = "application/json"
+            req.body = body.to_json if body
+            Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |h| h.request(req) }
+          end
+          id = "com.skistudio.media"
+          r = call(:get, "/v1/bundleIds?filter%5Bidentifier%5D=#{id}&limit=200", jwt)
+          found = (JSON.parse(r.body)["data"] || []).any? { |d| d["attributes"]["identifier"] == id }
+          if found
+            puts "::notice::Bundle ID #{id} is registered."
+          else
+            c = call(:post, "/v1/bundleIds", jwt, { data: { type: "bundleIds", attributes: { identifier: id, name: "Ski Media", platform: "IOS" } } })
+            puts "Register status: #{c.code}"
+            puts(c.code.start_with?("2") ? "::notice::Registered bundle ID #{id}. Now create the app in App Store Connect with it." : "::error::Could not register #{id}: #{c.body[0, 300]}")
+          end
+          RUBY
+          ruby "$RUNNER_TEMP/bid.rb" || true
+
       - name: Archive (signed)
         if: steps.check.outputs.skip != 'true'
         run: |
