@@ -186,7 +186,10 @@ html,body{overflow-x:hidden;max-width:100%}#scr{overflow-x:hidden}
 input,select,textarea{font-size:16px}
 body.tv{flex-direction:row;font-size:20px}
 body.tv #scr{flex:1;min-width:0}
-body.tv nav{order:-1;flex-direction:column;justify-content:center;width:110px;height:calc(100vh - 28px);box-sizing:border-box;overflow:visible;margin:14px 0 14px 14px;padding:8px 6px;gap:4px;border-radius:28px}
+body.tv nav{position:fixed;left:14px;top:14px;bottom:14px;width:112px;height:auto;box-sizing:border-box;margin:0;order:0;z-index:60;flex-direction:column;justify-content:center;overflow:visible;padding:8px 6px;gap:4px;border-radius:28px;background:var(--panel);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 12px 40px rgba(0,0,0,.35);transform:translateX(-160%);transition:transform .28s cubic-bezier(.2,.8,.2,1);will-change:transform}
+body.tv nav:focus-within{transform:none}
+body.tv *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.tv #scr{scroll-behavior:auto;padding-left:0}
 body.tv nav button{flex:1 1 0;min-height:0;font-size:13px;padding:4px 0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 body.tv nav button svg{width:min(28px,5vh);height:min(28px,5vh)}
 body.tv header{padding:calc(env(safe-area-inset-top,0px) + 14px) 36px 10px}
@@ -1163,6 +1166,11 @@ if(f)try{f.focus({preventScroll:true})}catch(e){}};
 const SEL='button:not([disabled]),a[href],input:not([type=hidden]):not([disabled]),select:not([disabled]),textarea,[tabindex]:not([tabindex="-1"])';
 function scope(){return document.querySelector("#tvp")||document.querySelector("#vodd")||document.querySelector("#pv")||document}
 function cands(){return[...scope().querySelectorAll(SEL)].filter(e=>{const r=e.getBoundingClientRect();if(r.width<6||r.height<6)return false;const cs=getComputedStyle(e);return cs.visibility!=="hidden"&&cs.display!=="none"})}
+function ensureVisible(el){const sc=document.getElementById("scr");if(el.closest("nav"))return;
+if(!sc||!sc.contains(el)){try{el.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}return}
+const r=el.getBoundingClientRect(),s=sc.getBoundingClientRect(),pad=s.height*.16;
+if(r.top<s.top+pad||r.bottom>s.bottom-pad){const t=sc.scrollTop+(r.top-s.top)-(s.height-r.height)/2;sc.scrollTo({top:Math.max(0,t),behavior:"smooth"})}
+const row=el.closest(".row,.crow,.sp");if(row&&row.scrollWidth>row.clientWidth+4){const rr=row.getBoundingClientRect(),x=row.scrollLeft+(r.left-rr.left)-(rr.width-r.width)/2;row.scrollTo({left:Math.max(0,x),behavior:"smooth"})}}
 function go(dx,dy){const a=document.activeElement,list=cands();if(!list.length)return false;
 if(!a||a===document.body||!list.includes(a)){const f=list.find(e=>e.closest("nav"))||list[0];f.focus();return true}
 const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e12;
@@ -1173,7 +1181,7 @@ const ov=dx?Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top):Math.min(r.right,q
 let sc=main+cross*(ov>0?1:3);
 if(e.closest("nav")&&!a.closest("nav")&&dx>=0)sc+=1e4;
 if(sc<bs){bs=sc;best=e}}
-if(!best)return false;best.focus({preventScroll:true});best.scrollIntoView({block:"nearest",inline:"center"});return true}
+if(!best)return false;best.focus({preventScroll:true});ensureVisible(best);return true}
 document.addEventListener("keydown",e=>{if(!document.body.classList.contains("tv"))return;
 const a=document.activeElement,k=e.key;
 if((k==="Enter"||k===" ")&&a&&a.matches&&a.matches('[role="button"],.ep')&&!(a.tagName==="BUTTON")){e.preventDefault();a.click();return}
