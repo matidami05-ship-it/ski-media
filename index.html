@@ -820,7 +820,7 @@ function cfgExport(hist){const o={ski:1,v:1,t:Date.now(),addons:S.addons,iptv:S.
 if(hist){o.hist={pos:S.pos,eps:S.eps,watched:S.watched,last:S.last,recent:S.recent,extra:S.extra}}return JSON.stringify(o)}
 function cfgImport(txt){let o;try{o=JSON.parse(String(txt).trim())}catch(e){return"That isn't a Ski Media configuration."}
 if(!o||o.ski!==1)return"That isn't a Ski Media configuration.";
-if(Array.isArray(o.addons))S.addons=o.addons.filter(a=>a&&typeof a==="object");if(o.iptv)S.iptv=o.iptv;if(o.tmdb)S.tmdb=o.tmdb;if(o.player)S.player=o.player;if(Array.isArray(o.teams))S.teams=o.teams;if(o.cv)S.cv=o.cv;if(o.ord)S.ord=o.ord;if(o.tvmode)S.tvmode=o.tvmode;if(o.upd)S.upd=Object.assign(S.upd||{},o.upd);
+if(Array.isArray(o.addons))S.addons=o.addons.filter(a=>a&&typeof a==="object");if(o.iptv)S.iptv=o.iptv;if(o.tmdb)S.tmdb=o.tmdb;if(o.player)S.player=o.player;if(Array.isArray(o.teams))S.teams=o.teams;if(o.cv)S.cv=o.cv;if(o.ord)S.ord=o.ord;if(o.upd)S.upd=Object.assign(S.upd||{},o.upd);
 if(o.hist){["pos","eps","watched","last"].forEach(k=>{if(o.hist[k])S[k]=Object.assign({},S[k]||{},o.hist[k])});if(Array.isArray(o.hist.recent))S.recent=o.hist.recent;if(Array.isArray(o.hist.extra)){const ids=new Set((S.extra||[]).map(x=>x.id));o.hist.extra.forEach(x=>{if(x&&!ids.has(x.id))S.extra.push(x)})}}
 save();return""}
 async function cfgSave(){const P=updPlug(),txt=cfgExport($("#cfh")&&$("#cfh").checked),st=t=>{const e=$("#cfst");if(e)e.textContent=t};
@@ -1157,7 +1157,7 @@ document.addEventListener("input",e=>{if(e.target.id==="vq"){VOD.q=e.target.valu
 
 
 /* ---------- Android TV mode: remote control navigation ---------- */
-function isTvMode(){const p=S.tvmode||"auto";if(window.__SKI_FORCE_TV&&p!=="off")return true;return p==="on"||(p==="auto"&&/Android/i.test(navigator.userAgent)&&!("ontouchstart" in window)&&!(navigator.maxTouchPoints>0))}
+function isTvMode(){const p=S.tvmode||"auto";if(window.__SKI_FORCE_TV)return true;return p==="on"||(p==="auto"&&/Android/i.test(navigator.userAgent)&&!("ontouchstart" in window)&&!(navigator.maxTouchPoints>0))}
 function focusSig(){const a=document.activeElement;if(!a||a===document.body)return null;for(const k in a.dataset)return"[data-"+k.replace(/[A-Z]/g,c=>"-"+c.toLowerCase())+'="'+String(a.dataset[k]).replace(/"/g,'\\"')+'"]';return a.id?"#"+a.id:null}
 const _render=render;
 render=function(){const tv=document.body.classList.contains("tv"),sig=tv?focusSig():null;_render();
