@@ -368,6 +368,7 @@ body.hl-compact #hero,body.hl-mosaic #hero{display:none}body.hl-mosaic #arows .r
 .whp{width:170px;height:210px;border-radius:22px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer}.whp i{font-style:normal;width:84px;height:84px;border-radius:50%;background:var(--acc,#e23d45);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800}.whp b{font-size:22px}.whp:focus,.whp.cur{border-color:#fff;transform:scale(1.06);outline:0}
 .whm,.wadd button,.whd{margin-top:26px;background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:12px 26px;font:inherit;font-size:18px;cursor:pointer}.whd{margin-top:0;padding:6px 16px;font-size:15px}.whm:focus,.wadd button:focus,.whd:focus{background:#fff;color:#000;outline:0}.wadd{margin-top:24px;display:flex;gap:10px;justify-content:center;align-items:center}.wadd button{margin-top:0}.wadd input{font-size:18px;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);color:#fff}
 body.tv nav{background:#121b25!important;opacity:1!important;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 20px 60px rgba(0,0,0,.7)!important}body.tv:has(nav:focus-within)::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:59;pointer-events:none}
+.qrow{display:flex;gap:10px;align-items:center}.qrow input{flex:1}.qrow [data-voice]{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--panel2,#18232f);color:var(--snow);display:flex;align-items:center;justify-content:center;cursor:pointer}.qrow [data-voice].on{background:var(--acc,#e23d45);color:#fff}body.tv .qrow [data-voice]{width:64px;height:64px}
 </style>
 </head>
 <body>
@@ -464,6 +465,7 @@ function results(){const q=Q.trim();if(!q)return `<p class="meta">Search by titl
 let out="";
 if(0){}else if(TS==="loading")out+=`<p class="meta">Searching your addons...</p>`;
 else if(TS==="error")out+=`<div class="panel" style="margin-top:16px"><h3>Search failed</h3><p>Couldn't search your addons. Check that you're online.</p></div>`;
+else if(TS==="partial")out+=`<h2>Results</h2><div class="grid">${TR.map(i=>card(i)).join("")}</div><p class="meta">Still searching...</p>`;
 else if(TS==="done")out+=TR.length?`<h2>Results</h2><div class="grid">${TR.map(i=>card(i)).join("")}</div>`:`<p class="meta">Nothing matches "${esc(Q)}".</p>`;
 return out||`<p class="meta">No matches for "${esc(Q)}". Try a title, actor or genre.</p>`}
 let TR=[],TS="idle",st;
@@ -471,18 +473,19 @@ function show(){const r=$("#res");if(r)r.innerHTML=results()}
 function pbg(i){const m=CAT[i];return m.poster?`background:url(${m.poster}) ${isLive(m)?"center/contain no-repeat":"center/cover"},${grad(i).slice(11)}`:grad(i)}
 function adopt(x){const tv=x.media_type==="tv",id="tmdb"+(tv?"tv":"m")+x.id;let i=CAT.findIndex(m=>m.id===id);if(i<0){const o={id,tid:x.id,type:tv?"series":"movie",t:x.title||x.name||"Untitled",y:+((x.release_date||x.first_air_date||"").slice(0,4))||"",d:x.overview||"No overview yet.",g:x.id%6,poster:x.poster_path?"https://image.tmdb.org/t/p/w342"+x.poster_path:""};CAT.push(o);META[id]={r:x.vote_average||0,rt:0,gen:[],dir:"Unknown",cast:[]};S.extra.push(o);save();i=CAT.length-1}return i}
 const SMF={};
-async function addonSearch(q,pred){pred=pred||((a,c)=>c.type==="movie"||c.type==="series");const seen=new Set(),out=[];
+async function addonSearch(q,pred,cb){pred=pred||((a,c)=>c.type==="movie"||c.type==="series");const seen=new Set(),out=[];
 await Promise.all(S.addons.map(async a=>{try{
 const mf=SMF[a.url]=SMF[a.url]||await Ski.j(a.url+"/manifest.json");
 const cats=(mf.catalogs||[]).filter(c=>pred(a,c)&&((c.extra||[]).some(e=>e.name==="search")||(c.extraSupported||[]).includes("search"))&&!(c.extra||[]).some(e=>e.isRequired&&e.name!=="search")&&!(c.extraRequired||[]).some(n=>n!=="search"));
 await Promise.all(cats.slice(0,4).map(async c=>{try{
-const r=await Promise.race([Ski.j(a.url+"/catalog/"+c.type+"/"+encodeURIComponent(c.id)+"/search="+encodeURIComponent(q)+".json"),new Promise((_,j)=>setTimeout(()=>j(0),7000))]);
-(r.metas||[]).slice(0,20).forEach(m=>{if(!m||!m.id||/\b(2160p|1080p|720p|480p|x26[45]|hevc|bluray|web-?rip|web-?dl|hdrip|dvdrip|remux)\b/i.test(m.name||""))return;const k=c.type+m.id;if(seen.has(k))return;seen.add(k);out.push({m,t:c.type})})}catch(e){}}))}catch(e){}}));
+const r=await Promise.race([Ski.j(a.url+"/catalog/"+c.type+"/"+encodeURIComponent(c.id)+"/search="+encodeURIComponent(q)+".json"),new Promise((_,j)=>setTimeout(()=>j(0),4500))]);
+(r.metas||[]).slice(0,20).forEach(m=>{if(!m||!m.id||/\b(2160p|1080p|720p|480p|x26[45]|hevc|bluray|web-?rip|web-?dl|hdrip|dvdrip|remux)\b/i.test(m.name||""))return;const k=c.type+m.id;if(seen.has(k))return;seen.add(k);out.push({m,t:c.type})});if(cb)cb(out)}catch(e){}}))}catch(e){}}));
 return out}
 function tsearch(q){clearTimeout(st);TR=[];const t=q.trim();if((!S.addons.length&&!S.tmdb.on)||t.length<2){TS="idle";show();return}TS="loading";show();
-st=setTimeout(async()=>{try{const [ad,tm]=await Promise.all([S.addons.length?addonSearch(t).catch(()=>[]):[],S.tmdb.on?fetch(`https://api.themoviedb.org/3/search/multi?query=${encodeURIComponent(t)}&include_adult=false&api_key=${encodeURIComponent(S.tmdb.key)}`).then(r=>r.json()).then(r=>r.results||[]).catch(()=>[]):[]]);
-if(q!==Q)return;const a=ad.slice(0,36).map(x=>adoptM(x.m,x.t));const b=tm.filter(x=>x.media_type==="movie"||x.media_type==="tv").slice(0,18).map(adopt);
-TR=a.concat(b.filter(i=>!a.includes(i)));TS="done"}catch(e){if(q!==Q)return;TS="error"}show()},400)}
+st=setTimeout(()=>{let A=[],B=[],fin=0;const paint=()=>{if(q!==Q)return;TR=A.concat(B.filter(i=>!A.includes(i)));TS=fin>=2?"done":(TR.length?"partial":"loading");show()};
+const t0=S.addons.length?addonSearch(t,null,o=>{if(q!==Q)return;A=o.slice(0,36).map(x=>adoptM(x.m,x.t));paint()}).catch(()=>[]).then(()=>{fin++;paint()}):(fin++,0);
+const t1=S.tmdb.on?fetch(`https://api.themoviedb.org/3/search/multi?query=${encodeURIComponent(t)}&include_adult=false&api_key=${encodeURIComponent(S.tmdb.key)}`).then(r=>r.json()).then(r=>{if(q!==Q)return;B=(r.results||[]).filter(x=>x.media_type==="movie"||x.media_type==="tv").slice(0,18).map(adopt);paint()}).catch(()=>{}).then(()=>{fin++;paint()}):(fin++,0);
+if(fin>=2)paint()},250)}
 function skIds(m){const x=m.aid||m.id;if(/^tt\d+$/.test(x))return{imdb:x};if(m.tid)return{tmdb:m.tid};return null}
 async function pushQ(){if(!S.simkl.on||!S.simkl.cid||!S.queue.length)return;
 const q=S.queue.slice(),E=()=>({movies:[],shows:[]}),H=E(),A=E(),R=E();
@@ -780,7 +783,7 @@ el.innerHTML='<p class="meta">Searching sports addons...</p>'+(res.length?'<div 
 let more=[];try{more=await addonSearch(q,(a,c)=>isSportsCat(a,c))}catch(e){}
 if(q!==SQ)return;more.forEach(x=>{if(!seen.has(x.t+x.m.id)){seen.add(x.t+x.m.id);res.push({m:x.m,type:x.t})}});
 const e2=$("#sres");if(e2)e2.innerHTML=res.length?'<h2>Results</h2><div class="grid">'+res.slice(0,48).map(e=>card(adoptM(e.m,e.type))).join("")+'</div>':'<p class="meta">No events match "'+esc(q)+'".</p>'}
-function search(){return `<h2>Search</h2><input id="q" type="search" value="${esc(Q)}" placeholder="Search titles, cast, genres" autocomplete="off" aria-label="Search"><div id="res" style="margin-top:14px">${results()}</div><p class="note">Titles from TMDB appear when your API key is linked.</p>`}
+function search(){return `<h2>Search</h2><div class="qrow"><input id="q" type="search" value="${esc(Q)}" placeholder="Search titles, cast, genres" autocomplete="off" aria-label="Search"><button data-voice aria-label="Voice search"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><div id="res" style="margin-top:14px">${results()}</div><p class="note">Titles from TMDB appear when your API key is linked.</p>`}
 
 function showTrailer(k){closeTrailer();const o=document.createElement("div");o.id="trl";
 o.style.cssText="position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column";
@@ -1312,6 +1315,16 @@ document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.datase
 {const _r2=render;render=function(){_r2();applyPrefs();if(S.tab==="settings"&&view===null)applySQ()}}
 applyPrefs();
 function cnm(n){return pf("ctype",true)?n:String(n).replace(/\s*[-–·]\s*(Movies?|Series|TV|Shows?)\s*$/i,"")}
+
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-voice]");if(!b)return;
+const C=window.Capacitor;let P=C&&C.Plugins&&C.Plugins.SkiVoice;if(!P&&C&&typeof C.registerPlugin==="function"){try{P=C.registerPlugin("SkiVoice")}catch(e){}}
+const done=t=>{t=(t||"").trim();if(!t)return;Q=t;const i=$("#q");if(i)i.value=t;addRecent(t);show();tsearch(t)};
+b.classList.add("on");try{
+if(P&&P.listen){const r=await P.listen();done(r&&r.text)}
+else{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("Voice search isn't available on this device.");return}
+await new Promise(res=>{const r=new SR();r.lang="en-US";r.onresult=ev=>done(ev.results[0][0].transcript);r.onend=res;r.onerror=res;r.start()})}}
+catch(err){const m=String((err&&err.message)||err||"");if(!/cancel/i.test(m))alert("Voice search isn't available on this device.")}
+b.classList.remove("on")});
 
 {const _lp=lookPanels;lookPanels=function(){return _lp()+'<div class="panel"><h3>Details &amp; episodes</h3><p>Spoilers and buttons on the detail page.</p>'+pchk("blurunw","Blur thumbnails of unwatched episodes",false)+pchk("notrailer","Hide the Play Trailer button",false)+'</div><div class="panel"><h3>Reset</h3><p>Put every appearance option back to its default.</p><button data-resetpf>Reset appearance</button></div>'}}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-resetpf]")){const keep={name:pf("name",""),deflang:pf("deflang")};S.pf=keep;save();applyPrefs();render()}});
