@@ -82,7 +82,8 @@ final class SkiPlayerVC: UIViewController {
     private let aspectNames = ["Fit", "Fill", "16:9", "4:3", "Stretch"]
     private var openedAt = Date()
 
-    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscape }
+    private var leaving = false
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { leaving ? .allButUpsideDown : .landscape }
     override var preferredInterfaceOrientationForPresentation: UIInterfaceOrientation { .landscapeRight }
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
@@ -445,6 +446,18 @@ final class SkiPlayerVC: UIViewController {
         var res: [String: Any] = ["position": Int(pos), "duration": Int(lastDur), "ended": ended]
         for (k, v) in extra { res[k] = v }
         if extra["error"] != nil { res = extra }
-        dismiss(animated: true) { [weak self] in self?.onDone?(res) }
+        // Rotate the (now black) player back to portrait first, then close without animation,
+        // so the app underneath never shows a sideways frame.
+        video.isHidden = true; controls.isHidden = true; endCard.isHidden = true; pgCard.isHidden = true
+        spinner.stopAnimating()
+        view.backgroundColor = .black
+        leaving = true
+        setNeedsUpdateOfSupportedInterfaceOrientations()
+        if let scene = view.window?.windowScene {
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            self?.dismiss(animated: false) { self?.onDone?(res) }
+        }
     }
 }
