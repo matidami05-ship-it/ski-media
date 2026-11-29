@@ -721,14 +721,15 @@ function isLive(m){return !m.tid&&["tv","channel","events","sports"].includes(m.
 let EP={i:-1,s:1,e:1};const MC={};
 async function loadMeta(m){for(const a of S.addons.filter(a=>a.res.includes("meta"))){try{const r=await Ski.j(`${a.url}/meta/series/${encodeURIComponent(m.aid||m.id)}.json`);const v=((r.meta&&r.meta.videos)||[]).filter(x=>x.season>0&&x.episode>0);if(v.length)return v}catch(e){}}return[]}
 async function loadEps(){const i=view,m=CAT[i],el=$("#eps");if(!el)return;const id=m.aid||m.id;
-if(!/^tt\d+$/.test(id)){el.innerHTML=S.tmdb.on?'<p class="meta">Looking up this series...</p>':'<p class="meta">Open this series from a catalog addon to find its sources.</p>';if(S.tmdb.on)loadTmdb(i);return}
+if(!/^tt\d+$/.test(id)&&!S.tmdb.on&&await ensureImdb(i)){if(view===i)return loadEps()}
+if(!/^tt\d+$/.test(CAT[i].aid||CAT[i].id)){el.innerHTML=S.tmdb.on?'<p class="meta">Looking up this series...</p>':'<p class="meta">Open this series from a catalog addon to find its sources.</p>';if(S.tmdb.on)loadTmdb(i);return}
 if(!(id in MC))MC[id]=await loadMeta(m);if(view!==i||!$("#eps"))return;
 const v=MC[id],ss=[...new Set(v.map(x=>x.season))].sort((a,b)=>a-b);
 if(EP.i!==i){EP={i,s:ss[0]||1,e:1};if(v.length)EP.e=Math.min(...v.filter(x=>x.season===EP.s).map(x=>x.episode))}
 const ep=v.filter(x=>x.season===EP.s).sort((a,b)=>a.episode-b.episode);
 $("#eps").innerHTML=v.length?`<div style="display:flex;gap:8px"><select id="sn" aria-label="Season">${ss.map(n=>`<option value="${n}" ${n===EP.s?"selected":""}>Season ${n}</option>`).join("")}</select><select id="en" aria-label="Episode">${ep.map(x=>`<option value="${x.episode}" ${x.episode===EP.e?"selected":""}>${x.episode}. ${esc(x.title||x.name||"Episode "+x.episode)}${S.eps[m.id+"|"+EP.s+"|"+x.episode]?" (watched)":""}</option>`).join("")}</select></div>`:`<p class="meta">No episode list from your addons. Enter the episode to find sources for.</p><div style="display:flex;gap:8px"><input id="sn" type="number" min="1" value="${EP.s}" aria-label="Season"><input id="en" type="number" min="1" value="${EP.e}" aria-label="Episode"></div>`;
 loadStreams()}
-async function _loadStreams(){if(!$("#streams"))return;STR=[];const i=view,m=CAT[i],tv=isTv(m),id=m.aid||m.id;
+async function _loadStreams(){if(!$("#streams"))return;STR=[];const i=view;if(!/^tt\d+$/.test(CAT[i].aid||CAT[i].id)&&!isLive(CAT[i])){$("#streams").innerHTML='<p class="meta" style="padding:12px 0">Looking up this title...</p>';await ensureImdb(i);if(view!==i||!$("#streams"))return}const m=CAT[i],tv=isTv(m),id=m.aid||m.id;
 if(tv&&!/^tt\d+$/.test(id)){$("#streams").innerHTML='<p class="meta" style="padding:12px 0">Looking up this series...</p>';return}
 const sid=tv?`${id}:${EP.s}:${EP.e}`:id;$("#streams").innerHTML='<p class="meta" style="padding:12px 0">Loading sources...</p>';
 const s=await Ski.streams(S.addons,tv?"series":(m.type||"movie"),sid);const el=$("#streams");
@@ -1315,6 +1316,13 @@ document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.datase
 {const _r2=render;render=function(){_r2();applyPrefs();if(S.tab==="settings"&&view===null)applySQ()}}
 applyPrefs();
 function cnm(n){return pf("ctype",true)?n:String(n).replace(/\s*[-–·]\s*(Movies?|Series|TV|Shows?)\s*$/i,"")}
+
+const IMR={};
+async function ensureImdb(i){const m=CAT[i];if(!m||/^tt\d+$/.test(m.aid||m.id)||isLive(m))return false;if(m.aid&&/^tt\d+$/.test(m.aid))return true;
+const key=m.id;if(!(key in IMR))IMR[key]=(async()=>{const ty=isTv(m)?"series":"movie",nm=String(m.t||"").trim().toLowerCase();if(!nm)return null;
+for(const u of ["https://v3-cinemeta.strem.io/catalog/"+ty+"/top/search="+encodeURIComponent(m.t)+".json"]){try{const r=await Ski.j(u),l=(r.metas||[]).filter(x=>/^tt\d+$/.test(x.id||""));
+const hit=l.find(x=>String(x.name||"").trim().toLowerCase()===nm&&(!m.y||String(x.releaseInfo||x.year||"").startsWith(String(m.y))))||l.find(x=>String(x.name||"").trim().toLowerCase()===nm)||l[0];if(hit)return hit.id}catch(e){}}return null})();
+const id=await IMR[key];if(id){m.aid=id;try{save()}catch(e){}return true}return false}
 
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-voice]");if(!b)return;
 const C=window.Capacitor;let P=C&&C.Plugins&&C.Plugins.SkiVoice;if(!P&&C&&typeof C.registerPlugin==="function"){try{P=C.registerPlugin("SkiVoice")}catch(e){}}
