@@ -2072,6 +2072,26 @@ jobs:
                   }
               }
 
+              private void focusWeb() {
+                  if (getBridge() == null || getBridge().getWebView() == null) return;
+                  android.webkit.WebView w = getBridge().getWebView();
+                  w.setFocusable(true);
+                  w.setFocusableInTouchMode(true);
+                  w.requestFocus();
+              }
+
+              @Override
+              public void onResume() {
+                  super.onResume();
+                  focusWeb();
+              }
+
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) focusWeb();
+              }
+
               @Override
               protected void onNewIntent(Intent intent) {
                   super.onNewIntent(intent);
@@ -2084,6 +2104,9 @@ jobs:
                   registerPlugin(SkiPlayerPlugin.class);
           registerPlugin(SkiUpdatePlugin.class);
                   super.onCreate(savedInstanceState);
+                  Handler fh = new Handler(Looper.getMainLooper());
+                  int[] fd = {300, 1200, 3000};
+                  for (int d : fd) fh.postDelayed(this::focusWeb, d);
                   getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
                       @Override
                       public void handleOnBackPressed() {
