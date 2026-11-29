@@ -2141,6 +2141,8 @@ jobs:
           print("Player set up")
           PY
           python3 player_setup.py
+          pip install pillow -q --break-system-packages 2>/dev/null || pip install pillow -q
+          python3 ci/splash.py
           mkdir -p ~/.android && cp ci/debug.keystore ~/.android/debug.keystore
           sed -i "s/versionCode 1\b/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"1.0\"/versionName \"1.0.${GITHUB_RUN_NUMBER}\"/" android/app/build.gradle
           grep -n "versionCode\|versionName" android/app/build.gradle
