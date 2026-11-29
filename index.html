@@ -92,6 +92,7 @@ input,select{width:100%;padding:11px;border-radius:8px;border:1px solid var(--li
 .rc{display:inline-flex;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:0 6px 6px 0}.rc button{background:none;border:0;color:var(--snow);font:inherit;font-size:13px;padding:7px 10px;cursor:pointer;margin:0}.rc button+button{color:var(--mute);padding-left:2px}
 .playbig{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:14px;padding:16px;border:0;border-radius:12px;background:var(--red);color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(226,61,69,.35)}
 .playbig:active{transform:scale(.98)}
+.playbig.alt{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--snow)}
 .pst{margin-top:10px;text-align:center;color:var(--mute);font-size:14px;padding:6px 4px}
 .acts{display:flex;gap:8px}.acts .btn{flex:1;margin-top:10px;font-size:14px;padding:11px 8px}
 #pv{position:fixed;inset:0;z-index:900;background:#000;color:#fff;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -348,7 +349,7 @@ try{S=JSON.parse(localStorage.getItem("ski")||"null")}catch(e){S=null}
 S=S||{tab:"home",watched:{},progress:{},watchlist:[],simkl:{on:false,token:"",scrobble:true},debrid:{on:false,prov:"Real-Debrid",token:""},addons:[],queue:[]};
 S.tmdb=S.tmdb||{on:false,key:""};S.mdb={key:"",lists:[]};S.hideCloud=true;S.simkl={on:false,token:"",scrobble:false};S.queue=[];if(S.progress&&JSON.stringify(S.progress)==="{\"0\":0.15,\"2\":0.4}")S.progress={};
 S.debrids=[];
-S.addons=(S.addons||[]).filter(a=>a&&typeof a==="object");S.tab="home";S.upd=S.upd||{token:"",last:0};S.eps=S.eps||{};S.teams=S.teams||[];S.sp=S.sp||{};S.recent=S.recent||[];S.last=S.last||{};S.player=S.player||"vlc";S.cv=S.cv||{home:{},sports:Object.assign({},S.sp)};S.ord=S.ord||{home:[],sports:[]};S.iptv=S.iptv||{lists:[],fav:[],act:0,grp:"All"};S.pos=S.pos||{};if(!S.pl2){S.pl2=1;if(S.player==="vlc")S.player="ski"}S.extra=S.extra||[];S.extra.forEach(o=>{CAT.push(o);META[o.id]={r:0,rt:0,gen:[],dir:"Unknown",cast:[]}});
+S.addons=(S.addons||[]).filter(a=>a&&typeof a==="object");S.tab="home";S.upd=S.upd||{token:"",last:0};S.eps=S.eps||{};S.teams=S.teams||[];S.sp=S.sp||{};S.recent=S.recent||[];S.last=S.last||{};S.player=S.player||"vlc";if(S.lang2===undefined)S.lang2="pl";S.cv=S.cv||{home:{},sports:Object.assign({},S.sp)};S.ord=S.ord||{home:[],sports:[]};S.iptv=S.iptv||{lists:[],fav:[],act:0,grp:"All"};S.pos=S.pos||{};if(!S.pl2){S.pl2=1;if(S.player==="vlc")S.player="ski"}S.extra=S.extra||[];S.extra.forEach(o=>{CAT.push(o);META[o.id]={r:0,rt:0,gen:[],dir:"Unknown",cast:[]}});
 function save(){try{localStorage.setItem("ski",JSON.stringify(S))}catch(e){}}
 let view=null;
 const $=s=>document.querySelector(s);
@@ -432,7 +433,7 @@ return"S"+cur.s+":E"+cur.e+(e&&(e.title||e.name)?" - "+(e.title||e.name):"")}
 function nextEp(vi,cur){const l=epList(vi);if(l.length){const i=l.findIndex(x=>x.season===cur.s&&x.episode===cur.e);return i>=0&&l[i+1]?{s:l[i+1].season,e:l[i+1].episode}:null}return{s:cur.s,e:cur.e+1}}
 async function fetchSubs(vi,cur){const m=CAT[vi],id=m.aid||m.id,tv=isTv(m),sid=tv?id+":"+cur.s+":"+cur.e:id,out=[];
 await Promise.all(S.addons.filter(a=>a.res.includes("subtitles")).map(async a=>{try{const r=await Ski.j(a.url+"/subtitles/"+(tv?"series":(m.type||"movie"))+"/"+encodeURIComponent(sid)+".json");(r.subtitles||[]).forEach(x=>out.push({url:x.url,lang:x.lang||"",addon:a.name}))}catch(e){}}));
-return out.sort((a,b)=>(/^en/i.test(b.lang)?1:0)-(/^en/i.test(a.lang)?1:0))}
+{const L=LANGBY[m.id]==='pl'?/^(pl|pol)/i:/^en/i;return out.sort((a,b)=>(L.test(b.lang)?1:0)-(L.test(a.lang)?1:0))}}
 function srt2vtt(t){return"WEBVTT\n\n"+t.replace(/\r/g,"").replace(/(\d+:\d+:\d+),(\d+)/g,"$1.$2")}
 const IC={
 back:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -546,7 +547,11 @@ if(/\bav1\b/.test(t))sc-=45;if(/\bopus\b/.test(t))sc-=10;if(/\bdv\b|\bhdr|hybrid
 if(/\bcam\b|hdcam|telesync|\bts\b|telecine|screener|\bscr\b/.test(t))sc-=400;
 const sd=t.match(/([\d.]+)\s*(gb|mb)/);if(sd){const g=sd[2]==="gb"?+sd[1]:+sd[1]/1024;if(g>25)sc-=60;else if(g<0.3)sc-=20}
 const se=t.match(/\u{1F464}\s*(\d+)/u);if(se)sc+=Math.min(+se[1],200)/10;
+{const pl=/\bpl\b|polish|polski|lektor|dubbing|\bpol\b|\bpldub\b|\u{1F1F5}\u{1F1F1}/u.test(t),en=/\beng(lish)?\b|\bmulti\b|\u{1F1EC}\u{1F1E7}|\u{1F1FA}\u{1F1F8}/u.test(t);
+if(CURLANG==="pl"){if(pl)sc+=600;if(/lektor|dubbing/.test(t))sc+=40;if(/napisy|subs?\b/.test(t)&&!/lektor|dubbing|multi/.test(t))sc-=120}
+else if(pl&&!en)sc-=300}
 return sc}
+let CURLANG="en";const LANGBY={};
 async function resolveSource(s,onSt){let url=/^https?:/i.test(s.url||"")?s.url:"",tc="",prov=s.addon||"";
 if(!url){const hash=s.infoHash||((s.url||"").match(/btih:([a-f0-9]{40})/i)||[])[1];if(!hash)throw new Error("This source type isn't supported yet");
 if(!S.debrids.length)throw new Error("This source needs a debrid-enabled addon. Configure your debrid in the addon itself");
@@ -567,7 +572,7 @@ if(useSki()){let subs=[];try{subs=await Promise.race([fetchSubs(vi,cur),new Prom
 if(view!==vi&&view!==null){}
 try{if(view===vi&&p)p.textContent="Starting the player...";let pgl=[];if(!pos){try{pgl=await Promise.race([pgGet(m.aid||m.id),new Promise(x=>setTimeout(()=>x([]),2500))])}catch(e){}}
 const si=streamInfo(r.s),nx=tv?nextEp(vi,cur):null,bd=[si.q,si.size,String(r.prov||"").toLowerCase()].filter(Boolean);
-const res=await skiP().play({url:r.url,title:m.t,sub:epLine(vi,cur),badges:bd,next:!!nx,ask:(window.__binge||0)>=3,pg:pgl.map(x=>({n:x.n,l:x.l})),s:cur.s,e:cur.e,episodes:tv?epList(vi).slice(0,400).map(x=>({s:x.season,e:x.episode,t:x.title||x.name||""})):[],pos:pos*1000,subs:subs.slice(0,10).map(x=>({url:x.url,lang:x.lang}))});
+const res=await skiP().play({lang:CURLANG==='pl'?'pl':'',url:r.url,title:m.t,sub:epLine(vi,cur),badges:bd,next:!!nx,ask:(window.__binge||0)>=3,pg:pgl.map(x=>({n:x.n,l:x.l})),s:cur.s,e:cur.e,episodes:tv?epList(vi).slice(0,400).map(x=>({s:x.season,e:x.episode,t:x.title||x.name||""})):[],pos:pos*1000,subs:subs.slice(0,10).map(x=>({url:x.url,lang:x.lang}))});
 if(res&&res.next&&nx){onRes(res);if(res.ended){window.__binge=res.asked?0:(window.__binge||0)+1}else window.__binge=0;playEpisode(vi,nx.s,nx.e);return}
 if(res&&res.ep){const q=res.ep.split(":");onRes(res);playEpisode(vi,+q[0],+q[1]);return}
 if(res&&res.error){toast("Ski Player couldn't play this ("+String(res.error).replace(/^ERROR_CODE_/,"").toLowerCase().replace(/_/g," ")+"). Trying VLC.")}else{onRes(res);return}}catch(e){toast("Ski Player isn't in this build yet. Trying VLC.")}}
@@ -575,7 +580,7 @@ if(useVlc()){try{const pr=openVlc(r.url,label,pos*1000).then(onRes);await Promis
 if(view===vi)mountPlayer(p,{orig:r.url,tc:r.tc||"",info:streamInfo(r.s),prov:r.prov},vi)}
 async function startPlay(s,vi){const p=$("#pl");p.hidden=false;p.style.cssText="";p.textContent="Preparing...";
 try{const r=await resolveSource(s,t=>{if(view===vi)p.textContent=t});if(view!==vi)return;await launch(r,vi,p)}catch(err){if(view===vi)p.textContent=err.message}}
-async function playBest(vi){const p=$("#pl");p.hidden=false;p.style.cssText="";p.textContent="Finding the best source...";
+async function playBest(vi){const p=$("#pl");p.hidden=false;p.style.cssText="";p.textContent="Finding the best source...";CURLANG=LANGBY[CAT[vi].id]||"en";STR=STR.slice().sort((a,b)=>scoreStream(b)-scoreStream(a));
 {const m0=CAT[vi];if(isTv(m0)&&!/^tt\d+$/.test(m0.aid||m0.id)){p.textContent=S.tmdb.on?"Still looking up this series. Try again in a moment.":"Open this series from a catalog addon so it can be found.";if(S.tmdb.on)loadTmdb(vi);return}}
 if(!STR.length)await loadStreams();if(view!==vi)return;
 const c=STR.filter(x=>scoreStream(x)>-900).slice(0,4);
@@ -903,7 +908,7 @@ const MK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 return '<div class="dthero" style="'+bg+'"><button class="dtback" data-back aria-label="Back">'+BK+'</button><div class="dtti">'+(d.logo?'<img class="dtlogo" alt="'+esc(m.t)+'" src="'+esc(d.logo)+'">':'<h1>'+esc(m.t)+'</h1>')+'</div>'
 +(d.genres.length&&!live?'<div class="dtgen">'+d.genres.slice(0,3).map(esc).join(" ")+'</div>':'')
 +'<div class="dtmeta">'+(live?'<span>Live</span>':'')+(d.year&&!live?'<span>'+esc(d.year)+'</span>':'')+(d.cert?'<span class="bx">'+esc(d.cert)+'</span>':'')+(d.rt?'<span>'+d.rt+'m</span>':'')+(d.rating?'<span class="bx">'+(+d.rating).toFixed(1)+'</span>':'')+'</div><div id="mdr" class="dtmeta"></div></div>'
-+'<button class="playbig" data-watch><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg><span>'+label+'</span></button><div id="pl" class="pst" hidden></div>'+progHtml(i)
++'<button class="playbig" data-watch><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg><span>'+label+'</span></button>'+(S.lang2===""?"":'<button class="playbig alt" data-watch="pl" style="margin-top:10px"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg><span>Play in Polish</span></button>')+'<div id="pl" class="pst" hidden></div>'+progHtml(i)
 +(S.addons.length?'':'<p class="meta" style="text-align:center;margin:10px 0 0">Install a Stremio addon in Settings to start playing.</p>')
 +'<div class="dtacts"><button data-save>'+BM+'<span>'+(sv?"In Watchlist":"Add to Watchlist")+'</span></button>'+(live?'':'<button data-trailer>'+CL+'<span>Play Trailer</span></button>')+(tv||live?'':'<button data-mark>'+MK+'<span>'+(done?"Mark unwatched":"Mark watched")+'</span></button>')+'</div>'
 +(d.desc?'<button class="dtdesc" data-exp>'+esc(d.desc)+'</button>':'')
@@ -924,6 +929,7 @@ ${isAndroid()||!Ski.native()?`<div class="panel"><h3>App updates</h3><p>${UPD.na
 <label for="ugt">GitHub token (needed while the repo is private)</label><input id="ugt" type="password" autocomplete="off" value="${esc(S.upd.token||"")}" placeholder="Fine-grained token, Contents: read">
 </div>`:""}
 <div class="panel"><h3>Player</h3><p>Where videos open when you tap Play.</p><label for="plr">Player</label><select id="plr"><option value="ski" ${S.player==="ski"?"selected":""}>Ski Player (recommended)</option><option value="vlc" ${S.player==="vlc"?"selected":""}>VLC</option><option value="app" ${S.player==="app"?"selected":""}>Basic web player</option></select><p class="note">Ski Player plays almost every video and audio format (including Dolby and DTS sound), lets you skip and scrub, and remembers where you stopped. If it can't play something, the app falls back to VLC, so VLC is still worth having installed.</p></div>
+<div class="panel"><h3>Language button</h3><p>Adds a second Play button that picks the best source with that language audio.</p><label for="l2">Second Play button</label><select id="l2"><option value="pl" ${S.lang2!==""?"selected":""}>Play in Polish</option><option value="" ${S.lang2===""?"selected":""}>Off</option></select></div>
 <div class="panel"><h3>Tabs</h3><p>Hide tabs you don't use.</p><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-htab="tv" ${(S.hideTabs||{}).tv?"checked":""}> Hide TV tab</label><label style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" data-htab="vod" ${(S.hideTabs||{}).vod?"checked":""}> Hide VOD tab</label></div>
 <div class="panel"><h3>TV mode</h3><p>Layout for Android TV and other remote-control screens. Auto turns it on when there is no touchscreen.</p><label for="tvm">TV mode</label><select id="tvm"><option value="auto" ${(S.tvmode||"auto")==="auto"?"selected":""}>Auto</option><option value="on" ${S.tvmode==="on"?"selected":""}>On</option><option value="off" ${S.tvmode==="off"?"selected":""}>Off</option></select></div>
 <div class="panel"><h3>TMDB</h3><span class="status ${S.tmdb.on?'on':''}">${S.tmdb.on?'Linked':'Not linked'}</span>
@@ -976,7 +982,7 @@ if(d.back!==undefined){view=null;render();return}
 if(d.save!==undefined){const i=S.watchlist.indexOf(view);if(i>-1)S.watchlist.splice(i,1);else{S.watchlist.push(view);queue("watchlist:"+CAT[view].id)}save();render();toast(i>-1?"Removed from watchlist":"Saved to watchlist");return}
 if(d.mark!==undefined){const id=CAT[view].id;if(isTv(CAT[view])){const k=id+"|"+EP.s+"|"+EP.e;if(S.eps[k]){delete S.eps[k];queue("unepisode:"+k)}else{S.eps[k]=1;queue("episode:"+k)}save();render();toast("Episode updated");return}
 if(S.watched[id]){delete S.watched[id];queue("unwatch:"+id)}else{S.watched[id]=1;delete S.progress[view];queue("history:"+id)}save();render();toast("Updated");return}
-if(d.watch!==undefined&&S.addons.length){window.__binge=0;playBest(view);return}
+if(d.watch!==undefined&&S.addons.length){window.__binge=0;LANGBY[CAT[view].id]=d.watch==="pl"?"pl":"en";playBest(view);return}
 if(d.watch!==undefined){toast("Install an addon in Settings to find something to play");return}
 if(d.link){
 if(d.link==="mdb"){const v=$("#mk").value.trim();if(!v){toast("Paste your MDBList API key first");return}S.mdb.key=v;save();render();toast("MDBList linked");return}
@@ -1175,7 +1181,7 @@ const D={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];if
 if(a&&(a.tagName==="INPUT"&&!/checkbox|button/.test(a.type)&&D[0]!==0&&a.value))return;
 if(a&&a.tagName==="SELECT")return;
 if(go(D[0],D[1]))e.preventDefault()});
-document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.htab){S.hideTabs=S.hideTabs||{};S.hideTabs[e.target.dataset.htab]=e.target.checked;save();render();return}if(e.target.id==="tvm"){S.tvmode=e.target.value;save();render()}});
+document.addEventListener("change",e=>{if(e.target.id==="l2"){S.lang2=e.target.value;save();return}if(e.target.dataset&&e.target.dataset.htab){S.hideTabs=S.hideTabs||{};S.hideTabs[e.target.dataset.htab]=e.target.checked;save();render();return}if(e.target.id==="tvm"){S.tvmode=e.target.value;save();render()}});
 })();
 
 

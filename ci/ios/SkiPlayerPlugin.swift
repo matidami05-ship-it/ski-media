@@ -21,6 +21,7 @@ public class SkiPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
             vc.titleText = call.getString("title") ?? ""
             vc.subText = call.getString("sub") ?? ""
             vc.startMs = Int32(call.getInt("pos") ?? 0)
+            vc.lang = call.getString("lang") ?? ""
             vc.hasNext = call.getBool("next") ?? false
             vc.askWatching = call.getBool("ask") ?? false
             vc.badges = (call.getArray("badges") as? [String]) ?? []
@@ -65,6 +66,7 @@ final class SkiPlayerVC: UIViewController, UIGestureRecognizerDelegate {
     var pg: [(String, String)] = []
     var episodes: [(Int, Int, String)] = []
     var subs: [(URL, String)] = []
+    var lang = ""
     var onDone: (([String: Any]) -> Void)?
 
     private let player = VLCMediaPlayer()
@@ -310,6 +312,16 @@ final class SkiPlayerVC: UIViewController, UIGestureRecognizerDelegate {
                 spinner.stopAnimating()
                 if startMs > 5000 { player.time = VLCTime(int: startMs) }
                 for s in subs { player.addPlaybackSlave(s.0, type: .subtitle, enforce: false) }
+                if lang == "pl" {
+                    let an = player.audioTrackNames as? [Any] ?? [], ai = player.audioTrackIndexes as? [Any] ?? []
+                    for (k, n) in an.enumerated() where k < ai.count {
+                        let t = String(describing: n).lowercased()
+                        if t.contains("polish") || t.contains("polski") || t.contains("[pl]") || t.contains("(pl)") || t == "pl" {
+                            if let v = (ai[k] as? NSNumber)?.int32Value { player.currentAudioTrackIndex = v }
+                            break
+                        }
+                    }
+                }
                 showPG()
             }
             spinner.stopAnimating()

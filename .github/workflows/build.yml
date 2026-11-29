@@ -1440,6 +1440,13 @@ jobs:
                       .setSeekForwardIncrementMs(30000)
                       .build();
                   player.setSeekParameters(SeekParameters.CLOSEST_SYNC);
+                  String prefLang = getIntent().getStringExtra("lang");
+                  if (prefLang != null && prefLang.length() > 0) {
+                      player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                          .setPreferredAudioLanguage(prefLang)
+                          .setPreferredTextLanguage(prefLang)
+                          .build());
+                  }
                   playerView.setPlayer(player);
 
                   MediaItem.Builder mb = new MediaItem.Builder()
@@ -1825,6 +1832,8 @@ jobs:
                   intent.putExtra("sub", call.getString("sub", ""));
           JSArray pgA = call.getArray("pg");
           if (pgA != null) intent.putExtra("pg", pgA.toString());
+          String langS = call.getString("lang", "");
+          intent.putExtra("lang", langS);
           Boolean askB = call.getBoolean("ask", false);
           intent.putExtra("ask", askB != null && askB);
           JSArray eps = call.getArray("episodes");
