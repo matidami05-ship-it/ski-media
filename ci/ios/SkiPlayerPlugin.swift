@@ -112,10 +112,11 @@ final class SkiPlayerVC: UIViewController, UIGestureRecognizerDelegate {
         video.frame = view.bounds
         video.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(video)
-        let tap = UITapGestureRecognizer(target: self, action: #selector(toggleControls))
-        tap.delegate = self
-        tap.cancelsTouchesInView = false
-        view.addGestureRecognizer(tap)
+        let catcher = UIButton(type: .custom)
+        catcher.frame = view.bounds
+        catcher.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        catcher.addTarget(self, action: #selector(toggleControls), for: .touchUpInside)
+        view.addSubview(catcher)
 
         buildControls()
         buildCards()
@@ -149,6 +150,9 @@ final class SkiPlayerVC: UIViewController, UIGestureRecognizerDelegate {
         controls.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         controls.backgroundColor = UIColor.black.withAlphaComponent(0.45)
         view.addSubview(controls)
+        let tap = UITapGestureRecognizer(target: self, action: #selector(toggleControls))
+        tap.delegate = self
+        controls.addGestureRecognizer(tap)
 
         let close = mkButton("✕", #selector(closeTapped), size: 22)
         titleLbl.text = titleText
@@ -301,6 +305,8 @@ final class SkiPlayerVC: UIViewController, UIGestureRecognizerDelegate {
         if player.isPlaying {
             if !started {
                 started = true
+                lastTouch = Date()
+                controls.isHidden = false
                 spinner.stopAnimating()
                 if startMs > 5000 { player.time = VLCTime(int: startMs) }
                 for s in subs { player.addPlaybackSlave(s.0, type: .subtitle, enforce: false) }
