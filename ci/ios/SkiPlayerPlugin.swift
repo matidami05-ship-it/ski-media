@@ -33,8 +33,22 @@ public class SkiPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
                 return (uu, ($0["lang"] as? String) ?? "Sub")
             }
             vc.modalPresentationStyle = .fullScreen
-            vc.onDone = { res in call.resolve(res) }
             guard let host = self.bridge?.viewController else { call.resolve(["error": "no view"]); return }
+            vc.onDone = { [weak self] res in
+                // Re-apply the safe area so the page isn't left under the status bar
+                host.setNeedsStatusBarAppearanceUpdate()
+                host.view.setNeedsLayout(); host.view.layoutIfNeeded()
+                host.additionalSafeAreaInsets = UIEdgeInsets(top: 0.5, left: 0, bottom: 0, right: 0)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                    host.additionalSafeAreaInsets = .zero
+                    host.view.setNeedsLayout(); host.view.layoutIfNeeded()
+                    if let wv = self?.bridge?.webView {
+                        wv.scrollView.contentOffset = .zero
+                        wv.evaluateJavaScript("window.dispatchEvent(new Event('resize'))", completionHandler: nil)
+                    }
+                }
+                call.resolve(res)
+            }
             host.present(vc, animated: true)
         }
     }
