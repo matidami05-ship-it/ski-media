@@ -40,7 +40,7 @@ public class SkiPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
-final class SkiPlayerVC: UIViewController {
+final class SkiPlayerVC: UIViewController, UIGestureRecognizerDelegate {
     var url: URL!
     var titleText = ""
     var subText = ""
@@ -98,7 +98,10 @@ final class SkiPlayerVC: UIViewController {
         video.frame = view.bounds
         video.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(video)
-        video.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(toggleControls)))
+        let tap = UITapGestureRecognizer(target: self, action: #selector(toggleControls))
+        tap.delegate = self
+        tap.cancelsTouchesInView = false
+        view.addGestureRecognizer(tap)
 
         buildControls()
         buildCards()
@@ -271,6 +274,8 @@ final class SkiPlayerVC: UIViewController {
 
     private func tick() {
         if finished { return }
+        if seeking { lastTouch = Date() }
+        if !controls.isHidden && !ended && !seeking && player.isPlaying && Date().timeIntervalSince(lastTouch) > 4 { controls.isHidden = true }
         let pos = player.time.intValue
         let dur = player.media?.length.intValue ?? 0
         if pos > 0 { lastPos = pos }
@@ -343,19 +348,20 @@ final class SkiPlayerVC: UIViewController {
         finish(["next": true, "ended": true, "asked": asked])
     }
 
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        var v: UIView? = touch.view
+        while let x = v { if x is UIControl { return false }; v = x.superview }
+        return true
+    }
+
     @objc private func toggleControls() {
         if ended { return }
         controls.isHidden.toggle()
         if !controls.isHidden { scheduleHide() }
     }
 
-    private func scheduleHide() {
-        hideTimer?.invalidate()
-        hideTimer = Timer.scheduledTimer(withTimeInterval: 4, repeats: false) { [weak self] _ in
-            guard let self = self, !self.ended, self.player.isPlaying else { return }
-            self.controls.isHidden = true
-        }
-    }
+    private var lastTouch = Date()
+    private func scheduleHide() { lastTouch = Date() }
 
     @objc private func togglePlay() {
         if player.isPlaying { player.pause() } else { player.play() }
@@ -363,7 +369,7 @@ final class SkiPlayerVC: UIViewController {
     }
     @objc private func back10() { player.time = VLCTime(int: max(0, player.time.intValue - 10000)); scheduleHide() }
     @objc private func fwd10() { player.time = VLCTime(int: player.time.intValue + 10000); scheduleHide() }
-    @objc private func seekBegan() { seeking = true; hideTimer?.invalidate() }
+    @objc private func seekBegan() { seeking = true; lastTouch = Date() }
     @objc private func seekEnded() {
         let dur = player.media?.length.intValue ?? 0
         if dur > 0 { player.time = VLCTime(int: Int32(Float(dur) * slider.value)) }
