@@ -938,10 +938,10 @@ ${isAndroid()||!Ski.native()?`<div class="panel"><h3>App updates</h3><p>${UPD.na
 <div class="panel"><h3>Language button</h3><p>Adds a second Play button that picks the best source with that language audio.</p><label for="l2">Second Play button</label><select id="l2"><option value="pl" ${S.lang2!==""?"selected":""}>Play in Polish</option><option value="" ${S.lang2===""?"selected":""}>Off</option></select></div>
 <div class="panel"><h3>Tabs</h3><p>Hide tabs you don't use.</p><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-htab="tv" ${(S.hideTabs||{}).tv?"checked":""}> Hide TV tab</label><label style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" data-htab="vod" ${(S.hideTabs||{}).vod?"checked":""}> Hide VOD tab</label></div>
 <div class="panel"><h3>TV mode</h3><p>Layout for Android TV and other remote-control screens. Auto turns it on when there is no touchscreen.</p><label for="tvm">TV mode</label><select id="tvm"><option value="auto" ${(S.tvmode||"auto")==="auto"?"selected":""}>Auto</option><option value="on" ${S.tvmode==="on"?"selected":""}>On</option><option value="off" ${S.tvmode==="off"?"selected":""}>Off</option></select></div>
-<div class="panel"><h3>TMDB</h3><span class="status ${S.tmdb.on?'on':''}">${S.tmdb.on?'Linked':'Not linked'}</span>
+${isIOS()?'':`<div class="panel"><h3>TMDB</h3><span class="status ${S.tmdb.on?'on':''}">${S.tmdb.on?'Linked':'Not linked'}</span>
 <p>Load posters, backdrops, cast, ratings and runtimes from The Movie Database.</p>
 <label for="tk">TMDB API key</label><input id="tk" type="password" autocomplete="off" value="${esc(S.tmdb.key)}" placeholder="Paste your API key">
-<button class="btn" data-link="tmdb">${S.tmdb.on?'Update':'Link TMDB'}</button> ${S.tmdb.on?'<button class="btn alt" data-unlink="tmdb">Unlink</button>':''}</div>
+<button class="btn" data-link="tmdb">${S.tmdb.on?'Update':'Link TMDB'}</button> ${S.tmdb.on?'<button class="btn alt" data-unlink="tmdb">Unlink</button>':''}</div>`}
 <div class="panel"><h3>Addons</h3><p>Paste the manifest URL of an addon you want to install. Ski Media uses the Stremio addon format.</p>
 <input id="ad" placeholder="https://example.com/manifest.json" inputmode="url">
 <button class="btn" data-addon>Install addon</button>
