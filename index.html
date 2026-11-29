@@ -358,6 +358,15 @@ body.land .card{flex-basis:calc(220px*var(--pz,1))}body.land .poster{height:calc
 .poster{border-radius:var(--pr,14px)}
 body.depth .card .poster{transition:transform .2s,box-shadow .2s}body.depth .card:focus .poster,body.depth .card:hover .poster{transform:translateY(-6px) scale(1.05);box-shadow:0 18px 36px rgba(0,0,0,.55)}
 body.blurunw .ep:has(.epck:not(.on)) .epth{filter:blur(9px)}body.notrailer [data-trailer]{display:none}
+.dsp{display:flex;gap:8px;margin:10px 0}.dsp button{background:rgba(255,255,255,.08);border:0;color:var(--snow);font:inherit;padding:8px 16px;border-radius:999px;cursor:pointer}.dsp button.on{background:var(--acc,#e23d45);color:#fff}body.tv .dsp button{font-size:24px;padding:10px 22px}
+.calr{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--snow);padding:12px 14px;border-radius:12px;margin:6px 0;font:inherit;cursor:pointer}.calr small{display:block;color:var(--mute);margin-top:3px}
+.lkb{display:block;width:100%;text-align:left;margin:6px 0}.lkb small{display:block;opacity:.75;font-weight:400}.lkb.on{outline:2px solid var(--acc,#e23d45)}
+body.hidet .ct,body.hidet .meta{display:none}body.hideby .by{display:none}
+body.hl-compact #hero,body.hl-mosaic #hero{display:none}body.hl-mosaic #arows .row{flex-wrap:wrap;overflow:visible}
+#who{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 30%,#1a2a55,#070b18 70%);display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}
+#who h1{font-size:44px;margin:8px 0 28px}#who small{letter-spacing:.3em;font-size:13px;opacity:.7}.whc{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}.whw{display:flex;flex-direction:column;gap:8px;align-items:center}
+.whp{width:170px;height:210px;border-radius:22px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer}.whp i{font-style:normal;width:84px;height:84px;border-radius:50%;background:var(--acc,#e23d45);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800}.whp b{font-size:22px}.whp:focus,.whp.cur{border-color:#fff;transform:scale(1.06);outline:0}
+.whm,.wadd button,.whd{margin-top:26px;background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:12px 26px;font:inherit;font-size:18px;cursor:pointer}.whd{margin-top:0;padding:6px 16px;font-size:15px}.whm:focus,.wadd button:focus,.whd:focus{background:#fff;color:#000;outline:0}.wadd{margin-top:24px;display:flex;gap:10px;justify-content:center;align-items:center}.wadd button{margin-top:0}.wadd input{font-size:18px;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);color:#fff}
 </style>
 </head>
 <body>
@@ -1009,7 +1018,7 @@ return `<h2>Settings</h2>${setHead()}${SC("look",lookPanels())}${SC("playback",p
 </div>`:""}
 `)}${SC("playback",`<div class="panel"><h3>Player</h3><p>Where videos open when you tap Play.</p><label for="plr">Player</label><select id="plr"><option value="ski" ${S.player==="ski"?"selected":""}>Ski Player (recommended)</option><option value="vlc" ${S.player==="vlc"?"selected":""}>VLC</option><option value="app" ${S.player==="app"?"selected":""}>Basic web player</option></select><p class="note">Ski Player plays almost every video and audio format (including Dolby and DTS sound), lets you skip and scrub, and remembers where you stopped. If it can't play something, the app falls back to VLC, so VLC is still worth having installed.</p></div>
 <div class="panel"><h3>Language button</h3><p>Adds a second Play button that picks the best source with that language audio.</p><label for="l2">Second Play button</label><select id="l2"><option value="pl" ${S.lang2!==""?"selected":""}>Play in Polish</option><option value="" ${S.lang2===""?"selected":""}>Off</option></select></div>
-`)}${SC("display",`<div class="panel"><h3>Tabs</h3><p>Hide tabs you don't use.</p><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-htab="tv" ${(S.hideTabs||{}).tv?"checked":""}> Hide TV tab</label><label style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" data-htab="vod" ${(S.hideTabs||{}).vod?"checked":""}> Hide VOD tab</label></div>
+`)}${SC("display",`<div class="panel"><h3>Tabs</h3><p>Hide tabs you don't use.</p><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-htab="tv" ${(S.hideTabs||{}).tv?"checked":""}> Hide TV tab</label><label style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" data-htab="vod" ${(S.hideTabs||{}).vod?"checked":""}> Hide VOD tab</label><label style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" data-htab="discover" ${(S.hideTabs||{}).discover?"checked":""}> Hide Discover tab</label><label style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" data-htab="cal" ${(S.hideTabs||{}).cal?"checked":""}> Hide Calendar tab</label></div>
 <div class="panel"><h3>TV mode</h3><p>Layout for Android TV and other remote-control screens. Auto turns it on when there is no touchscreen.</p><label for="tvm">TV mode</label><select id="tvm"><option value="auto" ${(S.tvmode||"auto")==="auto"?"selected":""}>Auto</option><option value="on" ${S.tvmode==="on"?"selected":""}>On</option><option value="off" ${S.tvmode==="off"?"selected":""}>Off</option></select></div>
 `)}${SC("conn",`${isIOS()?'':`<div class="panel"><h3>TMDB</h3><span class="status ${S.tmdb.on?'on':''}">${S.tmdb.on?'Linked':'Not linked'}</span>
 <p>Load posters, backdrops, cast, ratings and runtimes from The Movie Database.</p>
@@ -1030,6 +1039,8 @@ ${S.iptv.lists.map((l,n)=>`<div class="src"><div><b>${esc(l.name)}</b><small>${l
 `)}${SC("about",`<p class="note">Prototype: links are stored on this device only and are stored on this device only. Use only content you have the right to watch.</p>`)}</div></div>`}
 
 const NAVI={
+discover:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
 home:'<path d="M3 11l9-7.5L21 11v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
 search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
 sports:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v2a3 3 0 0 0 4 2.8M16 6h4v2a3 3 0 0 1-4 2.8M12 13v4M8 21h8M10 17h4"/>',
@@ -1039,10 +1050,10 @@ lib:'<path d="M5 4h4v16H5zM11 4h4v16h-4zM17.5 5l3.5 1-3.8 14-3.5-1z"/>',
 settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
 function render(){
 if(document.body&&document.body.classList)document.body.classList.toggle("dvw",view!==null);
-const hid=S.hideTabs||{};if(hid[S.tab]&&S.tab!=="settings")S.tab="home";const tabs=[["home","Home"],["search","Search"],["sports","Sports"],["tv","TV"],["vod","VOD"],["lib","Library"],["settings","Settings"]].filter(t=>!hid[t[0]]);
+const hid=S.hideTabs||{};if(hid[S.tab]&&S.tab!=="settings")S.tab="home";const tabs=[["home","Home"],["search","Search"],["sports","Sports"],["tv","TV"],["vod","VOD"],["discover","Discover"],["cal","Calendar"],["lib","Library"],["settings","Settings"]].filter(t=>!hid[t[0]]);
 $("#nav").innerHTML=tabs.map(t=>`<button data-tab="${t[0]}" aria-current="${S.tab===t[0]&&view===null}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAVI[t[0]]}</svg><span>${t[1]}</span></button>`).join("");
 $("#hdr").textContent="";if(isTvMode()&&S.pf&&S.pf.name)$("#nav").insertAdjacentHTML("afterbegin",'<div class="navp"><i>'+esc(S.pf.name.charAt(0).toUpperCase())+"</i><b>"+esc(S.pf.name)+"</b></div>");
-$("#app").innerHTML=view!==null?detail():S.tab==="home"?home():S.tab==="search"?search():S.tab==="sports"?sports():S.tab==="tv"?tvTab():S.tab==="vod"?vodTab():S.tab==="lib"?lib():settings();
+$("#app").innerHTML=view!==null?detail():S.tab==="home"?home():S.tab==="search"?search():S.tab==="sports"?sports():S.tab==="tv"?tvTab():S.tab==="vod"?vodTab():S.tab==="discover"?discover():S.tab==="cal"?calendar():S.tab==="lib"?lib():settings();
 if(view===null&&(S.tab==="home"||S.tab==="lib")&&Date.now()-(window.__scanT||0)>30000){window.__scanT=Date.now();setTimeout(()=>scanNew().catch(()=>{}),600)}
 if(view===null&&S.tab==="home")loadRows();else if(view===null&&S.tab==="sports")loadSports();else if(view===null&&S.tab==="tv")tvLoad();else if(view===null&&S.tab==="vod")vodLoad();else if(view===null&&S.tab==="lib"&&CLD.mode==="cloud")cloudLoad();else if(view!==null)loadDetail();
 }
@@ -1306,6 +1317,65 @@ document.addEventListener("keydown",e=>{const a=document.activeElement;if(a&&a.m
 document.addEventListener("focusout",e=>{const t=e.target;if(!KBO&&t&&t.matches&&t.matches(KBSEL)&&document.body.classList.contains("tv")){t.readOnly=true;t.dataset.kb="0"}},true);
 {const _r3=render;render=function(){_r3();kbLock()}}
 kbLock();
+
+/* ===== Discover, Calendar, Profiles, Looks ===== */
+const DS={t:"all"};
+function discover(){return '<h2>Discover</h2><div class="dsp">'+[["all","All"],["movie","Movies"],["series","Series"]].map(x=>'<button'+(DS.t===x[0]?' class="on"':'')+' data-dsf="'+x[0]+'">'+x[1]+'</button>').join("")+'</div><div id="drows"></div>'}
+async function discLoad(){const t=discLoad.t=(discLoad.t||0)+1;let el=$("#drows");if(!el)return;
+if(!S.addons.length){el.innerHTML='<p class="meta">Install a catalog addon in Settings to browse here.</p>';return}
+let n=0;for(const a of S.addons)for(const c of a.cats){if(isSportsCat(a,c)||(DS.t!=="all"&&c.type!==DS.t))continue;const k=catKey(a,c);
+try{RC[k]=RC[k]||await Ski.catalog(a,c)}catch(e){continue}
+el=$("#drows");if(!el||t!==discLoad.t)return;const ids=RC[k].slice(0,30).map(m=>adoptM(m,c.type));n++;
+el.insertAdjacentHTML("beforeend",'<h2>'+esc(cnm(c.name))+' <small class="by">'+esc(a.name)+'</small></h2><div class="row">'+ids.map(i=>card(i)).join("")+'</div>')}
+el=$("#drows");if(el&&!n&&t===discLoad.t)el.innerHTML='<p class="meta">Nothing to show.</p>'}
+const CALC={t:0,items:null};
+function calendar(){return '<h2>Calendar</h2><p class="meta">Upcoming and recent episodes for series in your Watchlist and the shows you are watching.</p><div id="calb"><p class="meta">Loading...</p></div>'}
+function calPaint(){const el=$("#calb");if(!el||S.tab!=="cal")return;const o=CALC.items||[];
+if(!o.length){el.innerHTML='<p class="meta">No upcoming episodes found. Add series to your Watchlist or start watching one.</p>';return}
+let d="",h="";const td=new Date().toDateString(),tm=new Date(Date.now()+864e5).toDateString();
+o.forEach(x=>{const dt=new Date(x.t),k=dt.toDateString();if(k!==d){d=k;h+='<h2>'+(k===td?"Today":k===tm?"Tomorrow":dt.toLocaleDateString("en",{weekday:"short",month:"short",day:"numeric"}))+'</h2>'}
+h+='<button class="calr" data-open="'+x.i+'"><b>'+esc(CAT[x.i].t)+'</b><small>S'+x.s+':E'+x.e+(x.n?" · "+esc(x.n):"")+'</small></button>'});el.innerHTML=h}
+async function calLoad(){const el=$("#calb");if(!el)return;const now=Date.now(),ids=new Set();
+S.watchlist.forEach(i=>ids.add(i));Object.keys(S.last||{}).forEach(id=>{const i=CAT.findIndex(c=>c.id===id);if(i>=0)ids.add(i)});
+const list=[...ids].filter(i=>CAT[i]&&isTv(CAT[i])).slice(0,30);
+if(!list.length){el.innerHTML='<p class="meta">Nothing to track yet. Add a series to your Watchlist and its episode dates appear here.</p>';return}
+if(CALC.items&&now-CALC.t<600000){calPaint();return}
+const out=[];await Promise.all(list.map(async i=>{const m=CAT[i],id=m.aid||m.id;let v=epList(i);
+if(!v.length&&/^tt\d+$/.test(id)){try{v=((await Ski.j("https://v3-cinemeta.strem.io/meta/series/"+id+".json")).meta||{}).videos||[]}catch(e){return}}
+v.forEach(x=>{const t=Date.parse(x.released||x.firstAired);if(x.season>0&&x.episode>0&&t&&t>now-7*864e5&&t<now+45*864e5)out.push({i,s:x.season,e:x.episode,t,n:x.title||x.name||""})})}));
+out.sort((a,b)=>a.t-b.t);CALC.items=out;CALC.t=now;calPaint()}
+document.addEventListener("click",e=>{const f=e.target.closest&&e.target.closest("[data-dsf]");if(f){DS.t=f.dataset.dsf;render();setTimeout(()=>{const n=document.querySelector('[data-dsf="'+DS.t+'"]');if(n)n.focus({preventScroll:true})},30)}});
+/* profiles */
+const PERS=["progress","watched","pos","eps","last","watchlist","recent","ne","langBy"],PBLANK=()=>({progress:{},watched:{},pos:{},eps:{},last:{},watchlist:[],recent:[],ne:{},langBy:{}});
+function profs(){let p=null;try{p=JSON.parse(localStorage.getItem("skiprof")||"null")}catch(e){}return p||{list:[{id:"p1",name:(S.pf&&S.pf.name)||"Admin"}],cur:"p1"}}
+function profSave(p){try{localStorage.setItem("skiprof",JSON.stringify(p))}catch(e){}}
+function profSwitch(id){const p=profs();if(id===p.cur){whoClose();return}
+const b={};PERS.forEach(k=>b[k]=S[k]);try{localStorage.setItem("skip:"+p.cur,JSON.stringify(b))}catch(e){}
+let n=null;try{n=JSON.parse(localStorage.getItem("skip:"+id)||"null")}catch(e){}n=Object.assign(PBLANK(),n||{});PERS.forEach(k=>S[k]=n[k]);
+p.cur=id;profSave(p);S.pf=S.pf||{};const pr=p.list.find(x=>x.id===id);if(pr)S.pf.name=pr.name;save();try{sessionStorage.setItem("skiwho","1")}catch(e){}location.reload()}
+let WM=false;
+function whoClose(){const o=$("#who");if(o)o.remove();["app","nav"].forEach(i=>{const e=document.getElementById(i);if(e)e.inert=false});const f=document.querySelector("#nav button,#app button");if(f&&document.body.classList.contains("tv"))f.focus({preventScroll:true})}
+function whoShow(manage){WM=!!manage;const old=$("#who");if(old)old.remove();const p=profs(),o=document.createElement("div");o.id="who";
+o.innerHTML='<div class="whi"><small>SKI MEDIA</small><h1>Who’s watching?</h1><div class="whc">'+p.list.map(x=>'<div class="whw"><button class="whp'+(x.id===p.cur?" cur":"")+'" data-wsel="'+x.id+'"><i>'+esc(x.name.charAt(0).toUpperCase())+'</i><b>'+esc(x.name)+'</b></button>'+(manage&&x.id!==p.cur?'<button class="whd" data-wdel="'+x.id+'">Delete</button>':'')+'</div>').join("")+'</div>'+(manage?'<div class="wadd"><input id="wn" placeholder="New profile name" autocomplete="off"><button data-wadd>Add profile</button></div>':'')+'<button class="whm" data-wman>'+(manage?"Done":"Manage profiles")+'</button></div>';
+document.body.appendChild(o);["app","nav"].forEach(i=>{const e=document.getElementById(i);if(e)e.inert=true});kbLock();const f=o.querySelector(".whp.cur")||o.querySelector("button");if(f)f.focus()}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-wsel],[data-wman],[data-wadd],[data-wdel],[data-whoopen]");if(!t)return;const d=t.dataset;
+if(d.wsel)profSwitch(d.wsel);else if(d.wman!==undefined)whoShow(!WM);else if(d.whoopen!==undefined)whoShow(true);
+else if(d.wadd!==undefined){const v=(($("#wn")||{}).value||"").trim();if(v){const p=profs();p.list.push({id:"p"+Date.now(),name:v.slice(0,20)});profSave(p)}whoShow(true)}
+else if(d.wdel){const p=profs();p.list=p.list.filter(x=>x.id!==d.wdel);try{localStorage.removeItem("skip:"+d.wdel)}catch(e){}profSave(p);whoShow(true)}});
+document.addEventListener("keydown",e=>{if((e.key==="Escape"||e.key==="Backspace"||e.keyCode===4)&&$("#who")&&!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.kb==="1")){e.preventDefault();whoClose()}},true);
+/* looks presets + extra display prefs */
+const LOOKS={classic:{},midnight:{theme:"dark",amoled:true,acc:"blue",prad:"14"},console:{theme:"dark",pureblack:true,font:"mono",prad:"0",acc:"green"},cinema:{theme:"dark",amoled:true,land:true,prad:"4",depth:true,acc:"orange"},neon:{theme:"dark",acc:"purple",prad:"32",font:"round",depth:true},quiet:{theme:"dark",nomo:true,acc:"white",prad:"20",hl:"compact"}};
+const LOOKN={classic:["Classic","The app as it has always looked."],midnight:["Midnight Signal","Dark glass, blue accent, true black."],console:["Console","Squared, monospaced, technical."],cinema:["Cinema","Widescreen cards, deep black, warm accent."],neon:["Neon Arcade","Saturated, rounded and loud."],quiet:["Quiet Hours","Calm, no motion, no hero, for a dark room."]};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-look]");if(!b)return;const keep={name:pf("name",""),deflang:pf("deflang"),remprof:pf("remprof")};S.pf=Object.assign(keep,LOOKS[b.dataset.look]||{});S.pf.look=b.dataset.look;save();applyPrefs();applyExtra();render()});
+{const _lp2=lookPanels;lookPanels=function(){return '<div class="panel"><h3>Looks</h3><p>One pick that dresses the whole app. You can still tweak anything after.</p>'+Object.keys(LOOKN).map(k=>'<button class="btn alt lkb'+(pf("look","classic")===k?" on":"")+'" data-look="'+k+'"><b>'+LOOKN[k][0]+(pf("look","classic")===k?" ✓":"")+'</b><small>'+LOOKN[k][1]+'</small></button>').join("")+'</div>'+_lp2()+'<div class="panel"><h3>Colours</h3><p>Override the background and text colours. Reset appearance clears them.</p><label for="pf_bgc">Background</label><input type="color" id="pf_bgc" data-pref="bgc" value="'+(pf("bgc","#0a1017"))+'"><label for="pf_txc">Text</label><input type="color" id="pf_txc" data-pref="txc" value="'+(pf("txc","#f1f5f8"))+'"></div>'}}
+{const _de=dispExtra;dispExtra=function(){const p=profs(),c=p.list.find(x=>x.id===p.cur)||p.list[0];return _de()+'<div class="panel"><h3>Home layout style</h3>'+psel("hl","Layout",[["spot","Spotlight (hero + rows)"],["compact","Compact (rows only, no hero)"],["mosaic","Mosaic (wall of posters, no hero)"]],"spot")+'</div><div class="panel"><h3>Home cards</h3>'+pchk("hidet","Hide titles and ratings on cards",false)+pchk("hideby","Hide catalog add-on names beside row headings",false)+'</div><div class="panel"><h3>Profiles</h3><p>Each profile keeps its own watch history, progress and watchlist. Addons and settings are shared. Current: <b>'+esc(c.name)+'</b></p><button data-whoopen>Switch / manage profiles</button>'+pchk("remprof","Skip the “Who’s watching?” screen at startup (remember last profile)",false)+'</div>'}}
+function applyExtra(){const f=S.pf||{},r=document.documentElement,b=document.body;
+if(f.bgc)r.style.setProperty("--bg",f.bgc);else r.style.removeProperty("--bg");if(f.txc)r.style.setProperty("--snow",f.txc);else r.style.removeProperty("--snow");
+["hidet","hideby"].forEach(k=>b.classList.toggle(k,!!f[k]));["compact","mosaic"].forEach(k=>b.classList.toggle("hl-"+k,f.hl===k))}
+document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.pref)applyExtra()});
+{const _r4=render;render=function(){_r4();applyExtra();if(view===null){if(S.tab==="discover")discLoad();else if(S.tab==="cal")calLoad()}}}
+applyExtra();
+try{const sk=sessionStorage.getItem("skiwho");sessionStorage.removeItem("skiwho");if(!sk&&profs().list.length>1&&!pf("remprof",false))setTimeout(()=>whoShow(false),400)}catch(e){}
 let AMB={t:0,el:null,i:0,iv:0};
 function ambStop(){if(AMB.el){AMB.el.remove();AMB.el=null}clearInterval(AMB.iv);AMB.iv=0}
 function ambStart(){const bgs=(SPOT.items||[]).map(o=>o.bg).filter(Boolean);if(!bgs.length||AMB.el)return;const d=document.createElement("div");d.id="amb";d.innerHTML=bgs.map((u,k)=>'<i style="background-image:url('+u+')"'+(k===0?' class="on"':"")+"></i>").join("");document.body.appendChild(d);AMB.el=d;AMB.i=0;AMB.iv=setInterval(()=>{const n=d.children;n[AMB.i].classList.remove("on");AMB.i=(AMB.i+1)%n.length;n[AMB.i].classList.add("on")},7000)}
