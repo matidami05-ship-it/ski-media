@@ -1251,7 +1251,7 @@ const _render=render;
 render=function(){const tv=document.body.classList.contains("tv"),sig=tv?focusSig():null;_render();
 const on=isTvMode();document.body.classList.toggle("tv",on);if(!on)return;
 let f=null;if(sig){try{f=document.querySelector(sig)}catch(e){}}
-if(!f&&(!document.activeElement||document.activeElement===document.body))f=document.querySelector('nav [aria-current="true"]')||document.querySelector("nav button");
+if(!f&&(!document.activeElement||document.activeElement===document.body))f=document.querySelector("#app .playbig,#app .dtacts button,#app .card,#app .ep,#app button:not(.epck),#app [tabindex]")||document.querySelector('nav [aria-current="true"]')||document.querySelector("nav button");
 if(f)try{f.focus({preventScroll:true})}catch(e){}};
 (function(){
 const SEL='button:not([disabled]),a[href],input:not([type=hidden]):not([disabled]),select:not([disabled]),textarea,[tabindex]:not([tabindex="-1"])';
@@ -1261,7 +1261,7 @@ function ensureVisible(el){const sc=document.getElementById("scr");if(el.closest
 if(!sc||!sc.contains(el)){try{el.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}return}
 const r=el.getBoundingClientRect(),s=sc.getBoundingClientRect(),pad=s.height*.16;
 if(r.top<s.top+pad||r.bottom>s.bottom-pad){const t=sc.scrollTop+(r.top-s.top)-(s.height-r.height)/2;sc.scrollTo({top:Math.max(0,t),behavior:"smooth"})}
-const row=el.closest(".row,.crow,.sp");if(row&&row.scrollWidth>row.clientWidth+4){const rr=row.getBoundingClientRect(),x=row.scrollLeft+(r.left-rr.left)-(rr.width-r.width)/2;row.scrollTo({left:Math.max(0,x),behavior:"smooth"})}}
+const row=el.closest(".row,.crow,.sp,.eps,.cast,.spill");if(row&&row.scrollWidth>row.clientWidth+4){const rr=row.getBoundingClientRect(),x=row.scrollLeft+(r.left-rr.left)-(rr.width-r.width)/2;row.scrollTo({left:Math.max(0,x),behavior:"smooth"})}}
 const LF={sig:null,x:null,y:null};let LK=0;
 document.addEventListener("focusin",e=>{const t=e.target;if(!t||t===document.body||t.closest("nav")||!t.getBoundingClientRect)return;const r=t.getBoundingClientRect();LF.x=r.left+r.width/2;LF.y=r.top+r.height/2;LF.sig=focusSig()},true);
 function go(dx,dy){const a=document.activeElement,list=cands();if(!list.length)return false;
