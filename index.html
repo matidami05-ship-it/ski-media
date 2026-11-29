@@ -1310,11 +1310,11 @@ function cnm(n){return pf("ctype",true)?n:String(n).replace(/\s*[-–·]\s*(Movi
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-resetpf]")){const keep={name:pf("name",""),deflang:pf("deflang")};S.pf=keep;save();applyPrefs();render()}});
 /* TV: on-screen keyboard only when a text box is clicked */
 const KBSEL='input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]):not([type=submit]),textarea';
-function kbLock(){if(!document.body.classList.contains("tv"))return;document.querySelectorAll(KBSEL).forEach(i=>{if(document.activeElement!==i||i.readOnly||i.dataset.kb!=="1"){i.readOnly=true;i.dataset.kb="0"}})}
-let KBO=0;function kbOpen(i){if(!i||!i.matches||!i.matches(KBSEL)||!document.body.classList.contains("tv")||i.dataset.kb==="1")return;KBO=1;i.dataset.kb="1";i.readOnly=false;i.blur();i.focus();KBO=0}
+function kbLock(){if(!document.body.classList.contains("tv"))return;document.querySelectorAll(KBSEL).forEach(i=>{if(document.activeElement!==i||i.readOnly||i.dataset.kb!=="1"){i.dataset.im=i.dataset.im||i.getAttribute("inputmode")||"text";i.readOnly=true;i.setAttribute("inputmode","none");i.dataset.kb="0"}})}
+let KBO=0;function kbOpen(i){if(!i||!i.matches||!i.matches(KBSEL)||!document.body.classList.contains("tv")||i.dataset.kb==="1")return;KBO=1;i.dataset.kb="1";i.readOnly=false;i.setAttribute("inputmode",i.dataset.im||"text");i.blur();setTimeout(()=>{i.focus();try{const n=i.value.length;i.setSelectionRange(n,n)}catch(e){}setTimeout(()=>{KBO=0},150)},70)}
 document.addEventListener("click",e=>kbOpen(e.target.closest&&e.target.closest(KBSEL)),true);
 document.addEventListener("keydown",e=>{const a=document.activeElement;if(a&&a.matches&&a.matches(KBSEL)&&document.body.classList.contains("tv")){if((e.key==="Enter"||e.keyCode===23)&&a.dataset.kb!=="1"){e.preventDefault();kbOpen(a)}else if(a.dataset.kb==="1"&&(e.key==="Escape"||e.key==="Enter"&&a.tagName!=="TEXTAREA")){a.blur()}}},true);
-document.addEventListener("focusout",e=>{const t=e.target;if(!KBO&&t&&t.matches&&t.matches(KBSEL)&&document.body.classList.contains("tv")){t.readOnly=true;t.dataset.kb="0"}},true);
+document.addEventListener("focusout",e=>{const t=e.target;if(!KBO&&t&&t.matches&&t.matches(KBSEL)&&document.body.classList.contains("tv")){t.readOnly=true;t.setAttribute("inputmode","none");t.dataset.kb="0"}},true);
 {const _r3=render;render=function(){_r3();kbLock()}}
 kbLock();
 
