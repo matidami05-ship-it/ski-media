@@ -673,6 +673,7 @@ if(view===vi)mountPlayer(p,{orig:r.url,tc:r.tc||"",info:streamInfo(r.s),prov:r.p
 async function startPlay(s,vi){const p=$("#pl");p.hidden=false;p.style.cssText="";p.textContent="Preparing...";
 try{const r=await resolveSource(s,t=>{if(view===vi)p.textContent=t});if(view!==vi)return;await launch(r,vi,p)}catch(err){if(view===vi)p.textContent=err.message}}
 async function playBest(vi){const p=$("#pl");p.hidden=false;p.style.cssText="";p.textContent="Finding the best source...";CURLANG=LANGBY[CAT[vi].id]||(S.pf&&S.pf.deflang)||"en";STR=STR.slice().sort((a,b)=>scoreStream(b)-scoreStream(a));
+{const m0=CAT[vi];if(isTv(m0)&&!/^tt\d+$/.test(m0.aid||m0.id)){p.textContent="Looking up this series...";if(await ensureImdb(vi)){if(view!==vi)return;await loadEps();await loadStreams();if(view!==vi)return;STR=STR.slice().sort((a,b)=>scoreStream(b)-scoreStream(a))}}}
 {const m0=CAT[vi];if(isTv(m0)&&!/^tt\d+$/.test(m0.aid||m0.id)){p.textContent=S.tmdb.on?"Still looking up this series. Try again in a moment.":"Open this series from a catalog addon so it can be found.";if(S.tmdb.on)loadTmdb(vi);return}}
 if(!STR.length)await loadStreams();if(view!==vi)return;
 const c=STR.filter(x=>scoreStream(x)>-900).slice(0,4);
@@ -721,7 +722,7 @@ function isLive(m){return !m.tid&&["tv","channel","events","sports"].includes(m.
 let EP={i:-1,s:1,e:1};const MC={};
 async function loadMeta(m){for(const a of S.addons.filter(a=>a.res.includes("meta"))){try{const r=await Ski.j(`${a.url}/meta/series/${encodeURIComponent(m.aid||m.id)}.json`);const v=((r.meta&&r.meta.videos)||[]).filter(x=>x.season>0&&x.episode>0);if(v.length)return v}catch(e){}}return[]}
 async function loadEps(){const i=view,m=CAT[i],el=$("#eps");if(!el)return;const id=m.aid||m.id;
-if(!/^tt\d+$/.test(id)&&!S.tmdb.on&&await ensureImdb(i)){if(view===i)return loadEps()}
+if(!/^tt\d+$/.test(id)&&await ensureImdb(i)){if(view===i)return loadEps()}
 if(!/^tt\d+$/.test(CAT[i].aid||CAT[i].id)){el.innerHTML=S.tmdb.on?'<p class="meta">Looking up this series...</p>':'<p class="meta">Open this series from a catalog addon to find its sources.</p>';if(S.tmdb.on)loadTmdb(i);return}
 if(!(id in MC))MC[id]=await loadMeta(m);if(view!==i||!$("#eps"))return;
 const v=MC[id],ss=[...new Set(v.map(x=>x.season))].sort((a,b)=>a-b);
