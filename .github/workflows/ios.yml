@@ -94,6 +94,14 @@ jobs:
           name: ski-media-unsigned-ipa
           path: ski-media-unsigned.ipa
 
+      - name: Publish unsigned IPA as a release
+        if: steps.check.outputs.skip == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-unsigned --cleanup-tag -y 2>/dev/null || true
+          gh release create ios-unsigned ski-media-unsigned.ipa --title "iPhone (unsigned IPA)" --notes "Unsigned iPhone build. Sign it with Sideloadly or AltStore. Not for the Android updater." --prerelease
+
       - name: Write API key
         if: steps.check.outputs.skip != 'true'
         run: |
