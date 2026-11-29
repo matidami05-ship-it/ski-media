@@ -1911,7 +1911,9 @@ jobs:
                   }
               }
           
-                        private java.net.ServerSocket recv;
+                        private volatile String gotText = "";
+              private volatile int hits = 0;
+              private java.net.ServerSocket recv;
                         private volatile boolean recvOn = false;
 
                         private String localIp() {
@@ -1955,6 +1957,23 @@ jobs:
                         }
 
                         @PluginMethod
+
+                        public void takeReceived(PluginCall call) {
+
+                            JSObject r = new JSObject();
+
+                            r.put("text", gotText);
+
+                            r.put("hits", hits);
+
+                            gotText = "";
+
+                            call.resolve(r);
+
+                        }
+
+
+                        @PluginMethod
                         public void stopReceive(PluginCall call) {
                             recvOn = false;
                             try { if (recv != null) recv.close(); } catch (Exception e) { }
@@ -1984,6 +2003,7 @@ jobs:
                                 while (off < len) { int n = in.read(b, off, len - off); if (n < 0) break; off += n; }
                                 body = new String(b, 0, off, "UTF-8");
                             }
+                            hits++;
                             String page;
                             if (head.startsWith("POST")) {
                                 String t = "";
@@ -1992,7 +2012,7 @@ jobs:
                                 }
                                 if (t.trim().length() > 0) {
                                     JSObject r = new JSObject();
-                                    r.put("text", t);
+                                    r.put("text", t); gotText = t;
                                     notifyListeners("cfgReceived", r);
                                     page = "<h2>Sent to your TV. You can close this page.</h2>";
                                 } else {

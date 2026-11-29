@@ -815,7 +815,7 @@ save();return""}
 async function cfgSave(){const P=updPlug(),txt=cfgExport($("#cfh")&&$("#cfh").checked),st=t=>{const e=$("#cfst");if(e)e.textContent=t};
 if(P&&P.saveText){try{const r=await P.saveText({name:"ski-media-config.json",text:txt});st("Saved to "+r.path+". Copy that file to your TV and use Import below.")}catch(e){st("Couldn't save the file: "+((e&&e.message)||e))}}else{try{await navigator.clipboard.writeText(txt);st("Copied to the clipboard.")}catch(e){st("Saving only works in the installed app.")}}}
 function cfgShare(){const P=updPlug(),txt=cfgExport($("#cfh")&&$("#cfh").checked);if(P&&P.shareText)P.shareText({text:txt}).catch(()=>toast("Couldn't open sharing"));else navigator.clipboard.writeText(txt).then(()=>toast("Copied")).catch(()=>toast("Couldn't copy"))}
-function cfgApply(txt){const e=cfgImport(txt),st=$("#cfst");if(e){if(st)st.textContent=e;return}toast("Configuration imported");setTimeout(()=>location.reload(),600)}
+function cfgApply(txt){const e=cfgImport(txt),st=$("#cfst");if(e){if(st)st.textContent=e;const rs=$("#cfrs");if(rs)rs.textContent=e;toast(e);return}toast("Configuration imported");setTimeout(()=>location.reload(),600)}
 const UPD={code:0,name:"",rel:null};
 function updPlug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.SkiUpdate)||null}
 async function updVer(){const P=updPlug();if(!P||UPD.code)return;try{const v=await P.version();UPD.code=+v.code;UPD.name=v.name}catch(e){}}
@@ -1006,7 +1006,7 @@ if(d.tmadd!==undefined){const i=$("#tmin"),v=(i&&i.value||"").trim();if(v&&!S.te
 if(d.tmrm!==undefined){S.teams.splice(+d.tmrm,1);save();paintTeams();return}
 if(d.cfsave!==undefined){cfgSave();return}
 if(d.cfshare!==undefined){cfgShare();return}
-if(d.cfrecv!==undefined){const P=updPlug(),st=$("#cfrs");if(!P||!P.startReceive){if(st)st.textContent="Not available in this build.";return}if(!window.__cfrL&&P.addListener){window.__cfrL=1;P.addListener("cfgReceived",ev=>cfgApply(ev&&ev.text||""))}P.startReceive().then(r=>{if(st)st.textContent=r&&r.url&&r.url.length>14?"On your phone, open "+r.url+" and paste your setup. Phone and TV must be on the same Wi-Fi.":"Couldn't find this TV's address. Check Wi-Fi."}).catch(e=>{if(st)st.textContent="Couldn't start: "+(e&&e.message||e)});return}
+if(d.cfrecv!==undefined){const P=updPlug(),st=$("#cfrs");if(!P||!P.startReceive){if(st)st.textContent="Not available in this build.";return}if(!window.__cfrL&&P.addListener){window.__cfrL=1;P.addListener("cfgReceived",ev=>cfgApply(ev&&ev.text||""))}P.startReceive().then(r=>{if(st)st.textContent=r&&r.url&&r.url.length>14?"On your phone, open "+r.url+" and paste your setup. Phone and TV must be on the same Wi-Fi.":"Couldn't find this TV's address. Check Wi-Fi.";clearInterval(window.__cfrT);window.__cfrT=setInterval(async()=>{try{const g=await P.takeReceived(),e=$("#cfrs");if(!e){clearInterval(window.__cfrT);return}if(g&&g.text){clearInterval(window.__cfrT);e.textContent="Received "+g.text.length+" characters. Importing...";cfgApply(g.text);return}if(g&&g.hits>0)e.textContent="Phone connected. Now paste your setup there and press Send. (Page opened "+g.hits+"x)"}catch(x){}},1000)}).catch(e=>{if(st)st.textContent="Couldn't start: "+(e&&e.message||e)});return}
 if(d.cfimp!==undefined){const t=$("#cft");cfgApply(t?t.value:"");return}
 if(d.updchk!==undefined){updCheck(true);return}
 if(d.updgo!==undefined){updInstall();return}
