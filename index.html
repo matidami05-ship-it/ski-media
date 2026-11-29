@@ -913,7 +913,7 @@ return `<h2>Settings</h2><div class="panel"><h3>Backup &amp; transfer</h3><p>Sav
 <p class="meta" id="cfst"></p>
 <label for="cff">Import from a file</label><input id="cff" type="file" accept=".json,application/json,text/plain">
 <label for="cft">Or paste a configuration</label><textarea id="cft" rows="3" placeholder="Paste the configuration text" style="width:100%"></textarea>
-<button class="btn" data-cfimp>Import pasted text</button></div>
+<button class="btn" data-cfimp>Import pasted text</button>${isAndroid()&&Ski.native()?`<h3 style="margin-top:18px">Receive from your phone</h3><p>For a TV without a file picker: tap below, then open the address shown on your phone's browser and paste your copied setup.</p><button class="btn alt" data-cfrecv>Receive from phone</button><p class="meta" id="cfrs"></p>`:""}</div>
 ${isAndroid()||!Ski.native()?`<div class="panel"><h3>App updates</h3><p>${UPD.name?"Version "+esc(UPD.name):"Checks for a newer Ski Media build, downloads it and opens the installer."}</p><p class="meta" id="updst"></p>
 <button class="btn" data-updchk>Check for updates</button> <button class="btn" id="updgo" data-updgo ${UPD.rel?"":"hidden"}>Download &amp; install</button>
 <label for="ugt">GitHub token (needed while the repo is private)</label><input id="ugt" type="password" autocomplete="off" value="${esc(S.upd.token||"")}" placeholder="Fine-grained token, Contents: read">
@@ -1001,6 +1001,7 @@ if(d.tmadd!==undefined){const i=$("#tmin"),v=(i&&i.value||"").trim();if(v&&!S.te
 if(d.tmrm!==undefined){S.teams.splice(+d.tmrm,1);save();paintTeams();return}
 if(d.cfsave!==undefined){cfgSave();return}
 if(d.cfshare!==undefined){cfgShare();return}
+if(d.cfrecv!==undefined){const P=updPlug(),st=$("#cfrs");if(!P||!P.startReceive){if(st)st.textContent="Not available in this build.";return}if(!window.__cfrL&&P.addListener){window.__cfrL=1;P.addListener("cfgReceived",ev=>cfgApply(ev&&ev.text||""))}P.startReceive().then(r=>{if(st)st.textContent=r&&r.url&&r.url.length>14?"On your phone, open "+r.url+" and paste your setup. Phone and TV must be on the same Wi-Fi.":"Couldn't find this TV's address. Check Wi-Fi."}).catch(e=>{if(st)st.textContent="Couldn't start: "+(e&&e.message||e)});return}
 if(d.cfimp!==undefined){const t=$("#cft");cfgApply(t?t.value:"");return}
 if(d.updchk!==undefined){updCheck(true);return}
 if(d.updgo!==undefined){updInstall();return}

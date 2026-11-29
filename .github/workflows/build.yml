@@ -1911,6 +1911,105 @@ jobs:
                   }
               }
           
+                        private java.net.ServerSocket recv;
+                        private volatile boolean recvOn = false;
+
+                        private String localIp() {
+                            try {
+                                java.util.Enumeration<java.net.NetworkInterface> en = java.net.NetworkInterface.getNetworkInterfaces();
+                                while (en.hasMoreElements()) {
+                                    java.net.NetworkInterface ni = en.nextElement();
+                                    java.util.Enumeration<java.net.InetAddress> ad = ni.getInetAddresses();
+                                    while (ad.hasMoreElements()) {
+                                        java.net.InetAddress a = ad.nextElement();
+                                        if (!a.isLoopbackAddress() && a instanceof java.net.Inet4Address && a.isSiteLocalAddress()) return a.getHostAddress();
+                                    }
+                                }
+                            } catch (Exception e) { }
+                            return "";
+                        }
+
+                        @PluginMethod
+                        public void startReceive(PluginCall call) {
+                            try {
+                                if (recv != null) { try { recv.close(); } catch (Exception e) { } }
+                                recv = new java.net.ServerSocket(8765);
+                                recvOn = true;
+                                final java.net.ServerSocket srv = recv;
+                                new Thread(() -> {
+                                    while (recvOn && !srv.isClosed()) {
+                                        try {
+                                            java.net.Socket c = srv.accept();
+                                            c.setSoTimeout(15000);
+                                            handleRecv(c);
+                                        } catch (Exception e) { }
+                                    }
+                                }).start();
+                                JSObject r = new JSObject();
+                                r.put("url", "http://" + localIp() + ":8765");
+                                call.resolve(r);
+                            } catch (Exception e) {
+                                call.reject(String.valueOf(e.getMessage()));
+                            }
+                        }
+
+                        @PluginMethod
+                        public void stopReceive(PluginCall call) {
+                            recvOn = false;
+                            try { if (recv != null) recv.close(); } catch (Exception e) { }
+                            call.resolve();
+                        }
+
+                        private void handleRecv(java.net.Socket c) throws Exception {
+                            java.io.InputStream in = new java.io.BufferedInputStream(c.getInputStream());
+                            java.io.ByteArrayOutputStream hd = new java.io.ByteArrayOutputStream();
+                            int prev = 0, cur, state = 0;
+                            while ((cur = in.read()) != -1) {
+                                hd.write(cur);
+                                if (cur == '\r' && (state == 0 || state == 2)) state++;
+                                else if (cur == '\n' && (state == 1 || state == 3)) state++;
+                                else state = 0;
+                                if (state == 4 || hd.size() > 16384) break;
+                            }
+                            String head = hd.toString("UTF-8");
+                            int len = 0;
+                            for (String ln : head.split("\r\n")) {
+                                if (ln.toLowerCase().startsWith("content-length:")) len = Integer.parseInt(ln.substring(15).trim());
+                            }
+                            String body = "";
+                            if (len > 0 && len < 8000000) {
+                                byte[] b = new byte[len];
+                                int off = 0;
+                                while (off < len) { int n = in.read(b, off, len - off); if (n < 0) break; off += n; }
+                                body = new String(b, 0, off, "UTF-8");
+                            }
+                            String page;
+                            if (head.startsWith("POST")) {
+                                String t = "";
+                                for (String kv : body.split("&")) {
+                                    if (kv.startsWith("t=")) t = java.net.URLDecoder.decode(kv.substring(2), "UTF-8");
+                                }
+                                if (t.trim().length() > 0) {
+                                    JSObject r = new JSObject();
+                                    r.put("text", t);
+                                    notifyListeners("cfgReceived", r);
+                                    page = "<h2>Sent to your TV. You can close this page.</h2>";
+                                } else {
+                                    page = "<h2>Nothing was pasted.</h2><a href='/'>Back</a>";
+                                }
+                            } else {
+                                page = "<h2>Send your Ski Media setup to this TV</h2><p>On your phone, open Ski Media, then Settings, Backup &amp; transfer, Share / copy. Paste it here.</p><form method='post' action='/'><textarea name='t' rows='8' style='width:100%;font-size:16px'></textarea><br><br><button style='font-size:20px;padding:12px 24px'>Send to TV</button></form>";
+                            }
+                            String html = "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><meta charset='utf-8'></head><body style='font-family:sans-serif;padding:18px;max-width:560px;margin:auto'>" + page + "</body></html>";
+                            byte[] out = html.getBytes("UTF-8");
+                            String resp = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: " + out.length + "\r\nConnection: close\r\n\r\n";
+                            java.io.OutputStream os = c.getOutputStream();
+                            os.write(resp.getBytes("UTF-8"));
+                            os.write(out);
+                            os.flush();
+                            c.close();
+                        }
+
               @PluginMethod
               public void saveText(PluginCall call) {
                   try {
