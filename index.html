@@ -204,11 +204,14 @@ body.tv .toast{bottom:40px;font-size:18px}
 body.tv .dthero{min-height:min(40vw,420px)}
 body.tv .panel{max-width:900px}
 body.tv :focus{outline:none}
-body.tv .card:focus,body.tv .vc:focus{outline:none;box-shadow:none}
-body.tv .card:focus .poster,body.tv .vc:focus .vp{outline:4px solid #ff3b4a;outline-offset:2px}
-body.tv button:not(.card):not(.vc):focus,body.tv [tabindex]:focus,body.tv input:focus,body.tv select:focus{outline:4px solid #ff3b4a;outline-offset:3px;box-shadow:0 0 0 8px rgba(0,0,0,.55)}
-body.tv .card:focus,body.tv .vc:focus,body.tv .hz:focus{transform:scale(1.06);z-index:2}
-body.tv nav button:focus{background:rgba(226,61,69,.22);outline:4px solid #ff3b4a!important;outline-offset:-4px!important;box-shadow:none!important}
+body.tv button,body.tv .card,body.tv .vc,body.tv .hz,body.tv [tabindex],body.tv input,body.tv select,body.tv .poster,body.tv .vp{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease,background .18s ease}
+body.tv .card:focus,body.tv .vc:focus{outline:none;box-shadow:none;transform:scale(1.05);z-index:2}
+body.tv .card:focus .poster,body.tv .vc:focus .vp{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 6px #e23d45,0 14px 34px rgba(226,61,69,.45)}
+body.tv button:not(.card):not(.vc):not(nav button):focus,body.tv [tabindex]:focus,body.tv input:focus,body.tv select:focus,body.tv textarea:focus{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 6px #e23d45,0 10px 26px rgba(226,61,69,.4);transform:scale(1.03);z-index:2;position:relative}
+body.tv .hz:focus{outline:none;transform:scale(1.02);box-shadow:0 0 0 3px #fff,0 0 0 6px #e23d45,0 16px 36px rgba(226,61,69,.4)}
+body.tv input[type=checkbox]{width:30px;height:30px}
+body.tv nav button:focus{outline:none;background:linear-gradient(160deg,rgba(226,61,69,.30),rgba(226,61,69,.12));box-shadow:inset 0 0 0 3px #e23d45,0 6px 18px rgba(226,61,69,.35);transform:scale(1.04)}
+body.tv label[for=cff],body.tv #cff{display:none}
 .epb{display:block;height:3px;background:rgba(255,255,255,.14);border-radius:2px;margin:6px 0 0;overflow:hidden}.epb u{display:block;height:100%;background:var(--red);text-decoration:none}
 .cldr{cursor:pointer}
 body.dvw header{display:none}
