@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0d1b24">
 <style>
 :root{box-sizing:border-box;
---bg:#0d1b24;--panel:#15293a;--line:#24425a;--snow:#eaf3f7;--mute:#8fa9ba;--blue:#2f8fd8;--red:#e23d45;--ok:#49c28a}
+--bg:#0d1b24;--panel:#15293a;--line:#24425a;--snow:#eaf3f7;--mute:#8fa9ba;--blue:#2f8fd8;--red:var(--acc,#e23d45);--ok:#49c28a}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef4f7;--panel:#fff;--line:#cddbe4;--snow:#10222f;--mute:#5d788a}}
 :root[data-theme="dark"]{--bg:#0d1b24;--panel:#15293a;--line:#24425a;--snow:#eaf3f7;--mute:#8fa9ba}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .panel h3{font-size:16px;margin-bottom:4px}
 .panel p{margin:0 0 10px;color:var(--mute);font-size:14px}
 label{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
-input[type=checkbox]{width:22px;height:22px;padding:0;margin:0;flex:none;accent-color:#e23d45;-webkit-appearance:checkbox;appearance:auto}
+input[type=checkbox]{width:22px;height:22px;padding:0;margin:0;flex:none;accent-color:var(--acc,#e23d45);-webkit-appearance:checkbox;appearance:auto}
 input,select{width:100%;padding:11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--snow);font:inherit;font-size:15px}
 .btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
 .btn.alt{background:none;border:1px solid var(--line);color:var(--snow)}
@@ -85,7 +85,7 @@ input,select{width:100%;padding:11px;border-radius:8px;border:1px solid var(--li
 .pc{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:#0b1620;color:#eaf3f7}
 .pc .r{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pc button{background:#15293a;color:#eaf3f7;border:1px solid #24425a;border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;min-width:44px;margin:0}
-.pc input[type=range]{flex:1;width:auto;padding:0;border:0;background:none;accent-color:#e23d45}
+.pc input[type=range]{flex:1;width:auto;padding:0;border:0;background:none;accent-color:var(--acc,#e23d45)}
 .pc .t{font-size:12px;color:#8fa9ba;min-width:96px;text-align:right}
 .pm{font-size:12px;color:#8fa9ba;padding:0 10px 8px;background:#0b1620;min-height:8px}
 .btn[disabled]{opacity:.35;cursor:default}
@@ -124,7 +124,7 @@ input,select{width:100%;padding:11px;border-radius:8px;border:1px solid var(--li
 #pv .sheet h3{margin:0 0 6px;font-size:16px}
 #pv .sheet button{display:block;width:100%;text-align:left;border-bottom:1px solid #232a31;padding:13px 4px;font-size:15px}
 #pv .sheet button small{display:block;color:#8d9aa4;font-size:12px}
-#pv .sheet button.on{color:#e23d45}
+#pv .sheet button.on{color:var(--acc,#e23d45)}
 #pv .msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.78);padding:10px 16px;border-radius:10px;font-size:14px;max-width:80%;text-align:center;pointer-events:none;z-index:4}
 .dthero{position:relative;margin:0 -18px;min-height:min(96vw,430px);padding:0 18px 14px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;background-size:cover;background-position:center top;background-color:var(--panel)}
 .dtback{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(10,20,28,.72);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;margin:0;cursor:pointer}
@@ -213,11 +213,11 @@ body.tv .panel{max-width:900px}
 body.tv :focus{outline:none}
 body.tv button,body.tv .card,body.tv .vc,body.tv .hz,body.tv [tabindex],body.tv input,body.tv select,body.tv .poster,body.tv .vp{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease,background .18s ease}
 body.tv .card:focus,body.tv .vc:focus{outline:none;box-shadow:none;transform:scale(1.05);z-index:2}
-body.tv .card:focus .poster,body.tv .vc:focus .vp{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 6px #e23d45,0 14px 34px rgba(226,61,69,.45)}
-body.tv button:not(.card):not(.vc):not(nav button):focus,body.tv [tabindex]:focus,body.tv input:focus,body.tv select:focus,body.tv textarea:focus{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 6px #e23d45,0 10px 26px rgba(226,61,69,.4);transform:scale(1.03);z-index:2;position:relative}
-body.tv .hz:focus{outline:none;transform:scale(1.02);box-shadow:0 0 0 3px #fff,0 0 0 6px #e23d45,0 16px 36px rgba(226,61,69,.4)}
+body.tv .card:focus .poster,body.tv .vc:focus .vp{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--acc,#e23d45),0 14px 34px rgba(226,61,69,.45)}
+body.tv button:not(.card):not(.vc):not(nav button):focus,body.tv [tabindex]:focus,body.tv input:focus,body.tv select:focus,body.tv textarea:focus{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--acc,#e23d45),0 10px 26px rgba(226,61,69,.4);transform:scale(1.03);z-index:2;position:relative}
+body.tv .hz:focus{outline:none;transform:scale(1.02);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--acc,#e23d45),0 16px 36px rgba(226,61,69,.4)}
 body.tv input[type=checkbox]{width:30px;height:30px}
-body.tv nav button:focus{outline:none;background:linear-gradient(160deg,rgba(226,61,69,.30),rgba(226,61,69,.12));box-shadow:inset 0 0 0 3px #e23d45,0 6px 18px rgba(226,61,69,.35);transform:scale(1.04)}
+body.tv nav button:focus{outline:none;background:linear-gradient(160deg,rgba(226,61,69,.30),rgba(226,61,69,.12));box-shadow:inset 0 0 0 3px var(--acc,#e23d45),0 6px 18px rgba(226,61,69,.35);transform:scale(1.04)}
 body.tv label[for=cff],body.tv #cff{display:none}
 .epb{display:block;height:3px;background:rgba(255,255,255,.14);border-radius:2px;margin:6px 0 0;overflow:hidden}.epb u{display:block;height:100%;background:var(--red);text-decoration:none}
 .cldr{cursor:pointer}
@@ -285,6 +285,65 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#app>*{animation:none}}
 .card .poster:empty,.poster{background-color:var(--panel2)}
+
+/* ---- v2 UI ---- */
+body.nomo *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+.card{flex-basis:calc(132px*var(--pz,1))}.poster{height:calc(198px*var(--pz,1))}
+body.tv .card{flex:0 0 calc(190px*var(--pz,1))}body.tv .poster{height:calc(285px*var(--pz,1))}
+.sqi{width:100%;margin:6px 0 14px;border-radius:14px;padding:14px 16px;background:var(--panel);border:1.5px solid var(--line);color:var(--snow)}
+.sset{display:flex;gap:18px;align-items:flex-start}
+.scats{display:flex;flex-direction:column;gap:6px;flex:0 0 min(300px,34%);position:sticky;top:0}
+.scat{display:block;text-align:left;width:100%;background:transparent;border:0;border-radius:14px;padding:12px 14px;color:var(--snow);font:inherit;cursor:pointer}
+.scat b{display:block;font-size:16px}.scat small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.scat.on{background:var(--panel2,var(--panel));box-shadow:inset 0 0 0 1.5px var(--red)}
+.sbody{flex:1;min-width:0}
+.sbody .panel[hidden],.sbody section[hidden]{display:none}
+.navp{display:flex;align-items:center;gap:10px;padding:4px 8px 10px;font-size:13px}
+.navp i{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--red),#ff8a5b);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:#fff;flex:none}
+.navp b{display:none}
+.spill{display:none}
+@media(max-width:700px){
+.sset{flex-direction:column;gap:8px}
+.scats{flex-direction:row;overflow-x:auto;position:static;flex:none;width:100%;scrollbar-width:none}
+.scat{flex:0 0 auto;width:auto;white-space:nowrap}.scat small{display:none}
+}
+/* TV */
+body.tv .sset{gap:28px}
+body.tv .scats{flex:0 0 330px;top:8px}
+body.tv .scat{padding:16px 18px;border-radius:20px}body.tv .scat b{font-size:21px}body.tv .scat small{font-size:15px}
+body.tv .scat:focus{outline:none;background:linear-gradient(135deg,var(--red),#ff8a5b);box-shadow:0 10px 26px rgba(0,0,0,.4);transform:scale(1.03)}
+body.tv .scat:focus small{color:#fff}
+body.tv .sqi{font-size:20px;padding:16px 20px;border-radius:20px}
+body.tv .sbody .panel{max-width:none;border-radius:22px;padding:22px 26px}
+body.tv .sbody .panel h3{font-size:24px}body.tv .sbody .panel p{font-size:17px}
+body.tv .sbody select,body.tv .sbody input[type=text],body.tv .sbody input:not([type=checkbox]){font-size:19px;padding:14px 16px;border-radius:16px}
+body.tv .sbody label{font-size:17px}
+body.tv.navfix nav{transform:none}body.tv.navfix #scr{padding-left:140px}
+body.tv .navp b{display:block}
+/* spotlight: left-aligned, full-bleed */
+body.tv .sp{margin:0 -36px;padding:0 36px;gap:0}
+body.tv .sp .hz{min-height:min(40vw,460px);border-radius:26px;padding:34px 40px;margin:0 12px 0 0;justify-content:flex-end;background-position:center 20%}
+body.tv .hz b{font-size:clamp(38px,4.6vw,64px);letter-spacing:-.035em;max-width:62%}
+body.tv .hz small{font-size:19px}
+body.tv .hz p{font-size:19px;max-width:55%;-webkit-line-clamp:3}
+body.tv .hzk{font-size:14px;padding:5px 14px}
+body.tv .hzb{font-size:20px;padding:14px 28px}
+/* episodes as a card row */
+body.tv .spill{display:flex;gap:12px;margin:18px 0 6px;overflow-x:auto;scrollbar-width:none}
+body.tv .spill button{flex:none;background:transparent;border:0;color:var(--mute);font:inherit;font-size:24px;font-weight:700;padding:10px 20px;border-radius:999px;cursor:pointer}
+body.tv .spill button.on{color:var(--snow);background:rgba(255,255,255,.12)}
+body.tv .spill button:focus{outline:none;background:var(--red);color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.4);transform:scale(1.05)}
+body.tv .seasel{display:none}
+body.tv .eps{display:flex;gap:22px;overflow-x:auto;margin:0 -36px;padding:16px 36px 26px;scrollbar-width:none}
+body.tv .ep{flex:0 0 min(36vw,560px);display:block;position:relative;padding:0;border-radius:24px;overflow:hidden;background:var(--panel);aspect-ratio:16/9}
+body.tv .ep .epth{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
+body.tv .ep .epth:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,rgba(0,0,0,.85))}
+body.tv .ep .epth b{top:16px;left:16px;font-size:15px;letter-spacing:1px;padding:4px 12px;z-index:1}
+body.tv .ep .epti{position:absolute;left:0;right:0;bottom:0;padding:18px 22px;z-index:1}
+body.tv .ep .epti b{font-size:26px}body.tv .ep .epti small{font-size:16px;color:#dbe6ee}
+body.tv .ep .epov{position:absolute;left:22px;right:22px;bottom:58px;z-index:1;font-size:15px;color:#e8eef3;-webkit-line-clamp:2;display:none}
+body.tv .ep:focus{outline:none;transform:scale(1.04);box-shadow:0 0 0 4px #fff,0 0 0 8px var(--acc,#e23d45),0 20px 44px rgba(0,0,0,.5);z-index:2}
+:root[data-theme="light"]{--bg:#f1f5f9;--panel:#fff;--panel2:#f4f7fa;--line:rgba(10,30,50,.1);--snow:#0e1b27;--mute:#5b7083;--sh:0 8px 24px rgba(20,40,60,.1)}
 </style>
 </head>
 <body>
@@ -370,7 +429,7 @@ return `<button class="card" data-open="${i}"><div class="poster" style="${pbg(i
 
 function home(){
 const cont=contList();
-return `<div id="hero"></div><h2>Continue watching</h2>${cont.length?`<div class="row">${cont.map(i=>card(i,true)).join("")}</div>`:'<p class="meta" style="margin:4px 0 16px">Nothing in progress yet. Start a movie or episode and it shows up here so you can pick up where you left off.</p>'}
+return `${pf("nohero",false)?"":'<div id="hero"></div>'}<h2>Continue watching</h2>${cont.length?`<div class="row">${cont.map(i=>card(i,true)).join("")}</div>`:'<p class="meta" style="margin:4px 0 16px">Nothing in progress yet. Start a movie or episode and it shows up here so you can pick up where you left off.</p>'}
 <div id="arows"></div>${manage("home")}${S.addons.length?'':'<div class="panel"><h3>Add more catalogs</h3><p>Ski Media loads catalogs and sources from addons you install yourself. Add an addon URL in Settings.</p><button class="btn alt" data-tab="settings">Open settings</button></div>'}`}
 
 let Q="";
@@ -439,7 +498,7 @@ return"S"+cur.s+":E"+cur.e+(e&&(e.title||e.name)?" - "+(e.title||e.name):"")}
 function nextEp(vi,cur){const l=epList(vi);if(l.length){const i=l.findIndex(x=>x.season===cur.s&&x.episode===cur.e);return i>=0&&l[i+1]?{s:l[i+1].season,e:l[i+1].episode}:null}return{s:cur.s,e:cur.e+1}}
 async function fetchSubs(vi,cur){const m=CAT[vi],id=m.aid||m.id,tv=isTv(m),sid=tv?id+":"+cur.s+":"+cur.e:id,out=[];
 await Promise.all(S.addons.filter(a=>a.res.includes("subtitles")).map(async a=>{try{const r=await Ski.j(a.url+"/subtitles/"+(tv?"series":(m.type||"movie"))+"/"+encodeURIComponent(sid)+".json");(r.subtitles||[]).forEach(x=>out.push({url:x.url,lang:x.lang||"",addon:a.name}))}catch(e){}}));
-{const L=LANGBY[m.id]==='pl'?/^(pl|pol)/i:/^en/i;return out.sort((a,b)=>(L.test(b.lang)?1:0)-(L.test(a.lang)?1:0))}}
+{const L=(LANGBY[m.id]||(S.pf&&S.pf.deflang))==='pl'?/^(pl|pol)/i:/^en/i;return out.sort((a,b)=>(L.test(b.lang)?1:0)-(L.test(a.lang)?1:0))}}
 function srt2vtt(t){return"WEBVTT\n\n"+t.replace(/\r/g,"").replace(/(\d+:\d+:\d+),(\d+)/g,"$1.$2")}
 const IC={
 back:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -586,7 +645,7 @@ if(useVlc()){try{const pr=openVlc(r.url,label,pos*1000).then(onRes);await Promis
 if(view===vi)mountPlayer(p,{orig:r.url,tc:r.tc||"",info:streamInfo(r.s),prov:r.prov},vi)}
 async function startPlay(s,vi){const p=$("#pl");p.hidden=false;p.style.cssText="";p.textContent="Preparing...";
 try{const r=await resolveSource(s,t=>{if(view===vi)p.textContent=t});if(view!==vi)return;await launch(r,vi,p)}catch(err){if(view===vi)p.textContent=err.message}}
-async function playBest(vi){const p=$("#pl");p.hidden=false;p.style.cssText="";p.textContent="Finding the best source...";CURLANG=LANGBY[CAT[vi].id]||"en";STR=STR.slice().sort((a,b)=>scoreStream(b)-scoreStream(a));
+async function playBest(vi){const p=$("#pl");p.hidden=false;p.style.cssText="";p.textContent="Finding the best source...";CURLANG=LANGBY[CAT[vi].id]||(S.pf&&S.pf.deflang)||"en";STR=STR.slice().sort((a,b)=>scoreStream(b)-scoreStream(a));
 {const m0=CAT[vi];if(isTv(m0)&&!/^tt\d+$/.test(m0.aid||m0.id)){p.textContent=S.tmdb.on?"Still looking up this series. Try again in a moment.":"Open this series from a catalog addon so it can be found.";if(S.tmdb.on)loadTmdb(vi);return}}
 if(!STR.length)await loadStreams();if(view!==vi)return;
 const c=STR.filter(x=>scoreStream(x)>-900).slice(0,4);
@@ -620,7 +679,7 @@ h.innerHTML='<div class="sp" id="sp">'+SPOT.items.map(o=>{const c=CAT[o.i];retur
 const sp=$("#sp");sp.scrollLeft=cur*sp.clientWidth;
 let dt;sp.addEventListener("scroll",()=>{clearTimeout(dt);dt=setTimeout(()=>{const n=Math.round(sp.scrollLeft/(sp.clientWidth||1));SPOT.idx=n;[...document.querySelectorAll("#spd i")].forEach((d,k)=>d.classList.toggle("on",k===n))},80)},{passive:true});
 ["touchstart","pointerdown","wheel"].forEach(ev=>sp.addEventListener(ev,()=>{SPOT.hold=Date.now()+9000},{passive:true}));
-if(!SPOT.t)SPOT.t=setInterval(()=>{const e=$("#sp");if(!e||document.hidden||Date.now()<SPOT.hold)return;const n=SPOT.items.length;if(n<2)return;const nx=(Math.round(e.scrollLeft/(e.clientWidth||1))+1)%n;e.scrollTo({left:nx*e.clientWidth,behavior:"smooth"})},5000)}
+if(!SPOT.t&&pf("herosp",5000)>0)SPOT.t=setInterval(()=>{const e=$("#sp");if(!e||document.hidden||Date.now()<SPOT.hold)return;const n=SPOT.items.length;if(n<2)return;const nx=(Math.round(e.scrollLeft/(e.clientWidth||1))+1)%n;e.scrollTo({left:nx*e.clientWidth,behavior:"smooth"})},pf("herosp",5000))}
 async function loadRows(){spotDraw();spotTmdb();const FB=[];const t=loadRows.t=(loadRows.t||0)+1,e0=$("#arows");if(e0&&KH)e0.style.minHeight=KH+"px";
 for(const x of catList("home")){if(!x.on)continue;const k=x.k;
 if(x.b){const el=$("#arows");if(!el||t!==loadRows.t)return;el.insertAdjacentHTML("beforeend",`<h2>${esc(x.b.name)}</h2><div class="row">${x.b.ids.map(i=>card(i)).join("")}</div>`);continue}
@@ -792,7 +851,7 @@ function episodesHtml(i){const m=CAT[i],id=m.aid||m.id,l=epList(i);
 if(!l.length){if(EPF[m.id]===1||(!(id in MT)&&/^tt\d+$/.test(id)))return'<h2>Episodes</h2><p class="meta">Loading episodes...</p>';
 return'<h2>Episodes</h2><p class="meta">No episode list found. Enter the episode to play.</p><div style="display:flex;gap:8px"><input id="sn" type="number" min="1" value="'+EP.s+'" aria-label="Season"><input id="en" type="number" min="1" value="'+EP.e+'" aria-label="Episode"></div>'}
 const ss=[...new Set(l.map(x=>x.season))].sort((a,b)=>a-b),vs=ss.includes(EP.vs)?EP.vs:(ss.includes(EP.s)?EP.s:ss[0]);
-return'<select class="seasel" id="sv" aria-label="Season">'+ss.map(n=>'<option value="'+n+'"'+(n===vs?" selected":"")+'>Season '+n+'</option>').join("")+'</select><div class="eps">'
+return'<div class="spill">'+ss.map(n=>'<button data-sv="'+n+'" class="'+(n===vs?"on":"")+'">Season '+n+'</button>').join("")+'</div><select class="seasel" id="sv" aria-label="Season">'+ss.map(n=>'<option value="'+n+'"'+(n===vs?" selected":"")+'>Season '+n+'</option>').join("")+'</select><div class="eps">'
 +l.filter(x=>x.season===vs).map(x=>{const k=m.id+"|"+x.season+"|"+x.episode,w=S.eps[k],ref=x.season+":"+x.episode;
 return'<div class="ep" tabindex="0" role="button" data-ep="'+ref+'"><div class="epth"'+(x.thumbnail?' style="background-image:url('+esc(x.thumbnail)+')"':"")+'><b>'+x.episode+'</b><button class="epck'+(w?" on":"")+'" data-epw="'+ref+'" aria-label="Toggle watched">'+CK+'</button></div><div class="epti"><b>'+esc(x.title||x.name||"Episode "+x.episode)+'</b><small>'+esc(fmtDate(x.released||x.firstAired))+(S.pos[k]&&S.pos[k].d>0?" \u00b7 "+fmtLeft(S.pos[k].d-S.pos[k].t)+" left":w?" \u00b7 Watched":"")+(NEWEP[m.id]&&NEWEP[m.id].s===x.season&&NEWEP[m.id].e===x.episode?" \u00b7 NEW":"")+'</small></div>'+(S.pos[k]&&S.pos[k].d>0?'<i class="epb"><u style="width:'+Math.min(100,Math.round(S.pos[k].t/S.pos[k].d*100))+'%"></u></i>':"")+'<p class="epov">'+esc(x.overview||x.description||"")+'</p></div>'}).join("")+'</div>'}
 let SL={k:"",p:null};
@@ -923,22 +982,22 @@ return '<div class="dthero" style="'+bg+'"><button class="dtback" data-back aria
 +(S.addons.length?'<div id="streams" hidden></div>':'')}
 
 function settings(){
-return `<h2>Settings</h2><div class="panel"><h3>Backup &amp; transfer</h3><p>Save your addons, IPTV lists, teams and settings to a file, then import it on your TV app or another phone.</p>
+return `<h2>Settings</h2>${setHead()}${SC("look",lookPanels())}${SC("playback",pbExtra())}${SC("display",dispExtra())}${SC("sync",`<div class="panel"><h3>Backup &amp; transfer</h3><p>Save your addons, IPTV lists, teams and settings to a file, then import it on your TV app or another phone.</p>
 <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="cfh" style="width:auto"> Include watch history</label>
 <button class="btn" data-cfsave>Save to a file</button> <button class="btn alt" data-cfshare>Share / copy</button>
 <p class="meta" id="cfst"></p>
 <label for="cff">Import from a file</label><input id="cff" type="file" accept=".json,application/json,text/plain">
 <label for="cft">Or paste a configuration</label><textarea id="cft" rows="3" placeholder="Paste the configuration text" style="width:100%"></textarea>
 <button class="btn" data-cfimp>Import pasted text</button>${isAndroid()&&Ski.native()?`<h3 style="margin-top:18px">Receive from your phone</h3><p>For a TV without a file picker: tap below, then open the address shown on your phone's browser and paste your copied setup.</p><button class="btn alt" data-cfrecv>Receive from phone</button><p class="meta" id="cfrs"></p>`:""}</div>
-${isAndroid()||!Ski.native()?`<div class="panel"><h3>App updates</h3><p>${UPD.name?"Version "+esc(UPD.name):"Checks for a newer Ski Media build, downloads it and opens the installer."}</p><p class="meta" id="updst"></p>
+`)}${SC("about",`${isAndroid()||!Ski.native()?`<div class="panel"><h3>App updates</h3><p>${UPD.name?"Version "+esc(UPD.name):"Checks for a newer Ski Media build, downloads it and opens the installer."}</p><p class="meta" id="updst"></p>
 <button class="btn" data-updchk>Check for updates</button> <button class="btn" id="updgo" data-updgo ${UPD.rel?"":"hidden"}>Download &amp; install</button>
 <label for="ugt">GitHub token (needed while the repo is private)</label><input id="ugt" type="password" autocomplete="off" value="${esc(S.upd.token||"")}" placeholder="Fine-grained token, Contents: read">
 </div>`:""}
-<div class="panel"><h3>Player</h3><p>Where videos open when you tap Play.</p><label for="plr">Player</label><select id="plr"><option value="ski" ${S.player==="ski"?"selected":""}>Ski Player (recommended)</option><option value="vlc" ${S.player==="vlc"?"selected":""}>VLC</option><option value="app" ${S.player==="app"?"selected":""}>Basic web player</option></select><p class="note">Ski Player plays almost every video and audio format (including Dolby and DTS sound), lets you skip and scrub, and remembers where you stopped. If it can't play something, the app falls back to VLC, so VLC is still worth having installed.</p></div>
+`)}${SC("playback",`<div class="panel"><h3>Player</h3><p>Where videos open when you tap Play.</p><label for="plr">Player</label><select id="plr"><option value="ski" ${S.player==="ski"?"selected":""}>Ski Player (recommended)</option><option value="vlc" ${S.player==="vlc"?"selected":""}>VLC</option><option value="app" ${S.player==="app"?"selected":""}>Basic web player</option></select><p class="note">Ski Player plays almost every video and audio format (including Dolby and DTS sound), lets you skip and scrub, and remembers where you stopped. If it can't play something, the app falls back to VLC, so VLC is still worth having installed.</p></div>
 <div class="panel"><h3>Language button</h3><p>Adds a second Play button that picks the best source with that language audio.</p><label for="l2">Second Play button</label><select id="l2"><option value="pl" ${S.lang2!==""?"selected":""}>Play in Polish</option><option value="" ${S.lang2===""?"selected":""}>Off</option></select></div>
-<div class="panel"><h3>Tabs</h3><p>Hide tabs you don't use.</p><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-htab="tv" ${(S.hideTabs||{}).tv?"checked":""}> Hide TV tab</label><label style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" data-htab="vod" ${(S.hideTabs||{}).vod?"checked":""}> Hide VOD tab</label></div>
+`)}${SC("display",`<div class="panel"><h3>Tabs</h3><p>Hide tabs you don't use.</p><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-htab="tv" ${(S.hideTabs||{}).tv?"checked":""}> Hide TV tab</label><label style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" data-htab="vod" ${(S.hideTabs||{}).vod?"checked":""}> Hide VOD tab</label></div>
 <div class="panel"><h3>TV mode</h3><p>Layout for Android TV and other remote-control screens. Auto turns it on when there is no touchscreen.</p><label for="tvm">TV mode</label><select id="tvm"><option value="auto" ${(S.tvmode||"auto")==="auto"?"selected":""}>Auto</option><option value="on" ${S.tvmode==="on"?"selected":""}>On</option><option value="off" ${S.tvmode==="off"?"selected":""}>Off</option></select></div>
-${isIOS()?'':`<div class="panel"><h3>TMDB</h3><span class="status ${S.tmdb.on?'on':''}">${S.tmdb.on?'Linked':'Not linked'}</span>
+`)}${SC("conn",`${isIOS()?'':`<div class="panel"><h3>TMDB</h3><span class="status ${S.tmdb.on?'on':''}">${S.tmdb.on?'Linked':'Not linked'}</span>
 <p>Load posters, backdrops, cast, ratings and runtimes from The Movie Database.</p>
 <label for="tk">TMDB API key</label><input id="tk" type="password" autocomplete="off" value="${esc(S.tmdb.key)}" placeholder="Paste your API key">
 <button class="btn" data-link="tmdb">${S.tmdb.on?'Update':'Link TMDB'}</button> ${S.tmdb.on?'<button class="btn alt" data-unlink="tmdb">Unlink</button>':''}</div>`}
@@ -954,7 +1013,7 @@ ${S.addons.map((a,n)=>`<div class="src"><div><b>${esc(a.name||a)}</b><small>${es
 <input id="ipass" placeholder="Password" style="margin-top:8px;display:none" autocapitalize="off">
 <button class="btn" data-iadd style="margin-top:10px">Add playlist</button>
 ${S.iptv.lists.map((l,n)=>`<div class="src"><div><b>${esc(l.name)}</b><small>${l.type==="xt"?"Xtream":"M3U"} · ${esc(l.url)}</small></div><button class="btn alt" style="margin:0;padding:8px 12px" data-irm="${n}">Remove</button></div>`).join("")}</div>
-<p class="note">Prototype: links are stored on this device only and are stored on this device only. Use only content you have the right to watch.</p>`}
+`)}${SC("about",`<p class="note">Prototype: links are stored on this device only and are stored on this device only. Use only content you have the right to watch.</p>`)}</div></div>`}
 
 const NAVI={
 home:'<path d="M3 11l9-7.5L21 11v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -968,7 +1027,7 @@ function render(){
 if(document.body&&document.body.classList)document.body.classList.toggle("dvw",view!==null);
 const hid=S.hideTabs||{};if(hid[S.tab]&&S.tab!=="settings")S.tab="home";const tabs=[["home","Home"],["search","Search"],["sports","Sports"],["tv","TV"],["vod","VOD"],["lib","Library"],["settings","Settings"]].filter(t=>!hid[t[0]]);
 $("#nav").innerHTML=tabs.map(t=>`<button data-tab="${t[0]}" aria-current="${S.tab===t[0]&&view===null}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAVI[t[0]]}</svg><span>${t[1]}</span></button>`).join("");
-$("#hdr").textContent="";
+$("#hdr").textContent="";if(isTvMode()&&S.pf&&S.pf.name)$("#nav").insertAdjacentHTML("afterbegin",'<div class="navp"><i>'+esc(S.pf.name.charAt(0).toUpperCase())+"</i><b>"+esc(S.pf.name)+"</b></div>");
 $("#app").innerHTML=view!==null?detail():S.tab==="home"?home():S.tab==="search"?search():S.tab==="sports"?sports():S.tab==="tv"?tvTab():S.tab==="vod"?vodTab():S.tab==="lib"?lib():settings();
 if(view===null&&(S.tab==="home"||S.tab==="lib")&&Date.now()-(window.__scanT||0)>30000){window.__scanT=Date.now();setTimeout(()=>scanNew().catch(()=>{}),600)}
 if(view===null&&S.tab==="home")loadRows();else if(view===null&&S.tab==="sports")loadSports();else if(view===null&&S.tab==="tv")tvLoad();else if(view===null&&S.tab==="vod")vodLoad();else if(view===null&&S.tab==="lib"&&CLD.mode==="cloud")cloudLoad();else if(view!==null)loadDetail();
@@ -1193,7 +1252,32 @@ if(a&&(a.tagName==="INPUT"&&!/checkbox|button/.test(a.type)&&D[0]!==0&&a.value))
 if(a&&a.tagName==="SELECT")return;
 if(go(D[0],D[1]))e.preventDefault()});
 document.addEventListener("change",e=>{if(e.target.id==="l2"){S.lang2=e.target.value;save();return}if(e.target.dataset&&e.target.dataset.htab){S.hideTabs=S.hideTabs||{};S.hideTabs[e.target.dataset.htab]=e.target.checked;save();render();return}if(e.target.id==="tvm"){S.tvmode=e.target.value;save();render()}});
+
 })();
+
+/* ---- settings v2: categories, search, appearance ---- */
+let SETC="look",STQ="";
+const SCATS=[["look","Appearance","Colour, posters, motion & banner"],["display","Home & Display","Tabs, TV mode & profile"],["playback","Playback","Player & audio language"],["conn","Connections","Addons, IPTV & metadata"],["sync","Sync & Backup","Transfer your setup"],["about","About & Updates","Version & updates"]];
+function SC(c,h){return '<section data-sc="'+c+'"'+(SETC===c?"":" hidden")+'>'+h+'</section>'}
+function setHead(){return '<input id="stq" class="sqi" type="search" placeholder="Search settings" autocomplete="off" value="'+esc(STQ)+'" aria-label="Search settings"><div class="sset"><div class="scats">'+SCATS.map(c=>'<button class="scat'+(SETC===c[0]?" on":"")+'" data-scat="'+c[0]+'"><b>'+c[1]+'</b><small>'+c[2]+'</small></button>').join("")+'</div><div class="sbody">'}
+function pf(k,d){const f=S.pf||{};return f[k]===undefined?d:f[k]}
+function psel(k,label,opts,d){return '<label for="pf_'+k+'">'+label+'</label><select id="pf_'+k+'" data-pref="'+k+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(String(pf(k,d))===String(o[0])?" selected":"")+'>'+o[1]+'</option>').join("")+'</select>'}
+function pchk(k,label,d){return '<label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" data-pref="'+k+'"'+(pf(k,d)?" checked":"")+' style="width:auto"> '+label+'</label>'}
+function lookPanels(){return '<div class="panel"><h3>Theme</h3><p>Colour and shape. Applies everywhere in the app.</p>'+psel("theme","Theme",[["auto","Automatic"],["dark","Dark"],["light","Light"]],isTvMode()?"dark":"auto")+psel("acc","Accent colour",[["red","Red"],["blue","Blue"],["purple","Purple"],["green","Green"],["orange","Orange"]],"red")+psel("psize","Poster size",[["s","Small"],["m","Medium"],["l","Large"]],"m")+pchk("nomo","Reduce motion (no animations)",false)+pchk("noboot","Skip launch animation",false)+'</div>'
++'<div class="panel"><h3>Spotlight banner</h3><p>The big rotating banner at the top of Home.</p>'+pchk("nohero","Hide the banner",false)+psel("herosp","Rotate every",[[3000,"3 seconds"],[5000,"5 seconds"],[8000,"8 seconds"],[0,"Never"]],5000)+'</div>'
++(document.body.classList.contains("tv")?'<div class="panel"><h3>TV sidebar</h3><p>The tab bar normally slides away while you browse.</p>'+pchk("navfix","Always show the sidebar",false)+'</div>':'')}
+function pbExtra(){return '<div class="panel"><h3>Default language</h3><p>Which audio language Play picks first. The second button always picks the other one.</p>'+psel("deflang","Audio language",[["en","English"],["pl","Polish"]],"en")+'</div>'}
+function dispExtra(){return '<div class="panel"><h3>Profile</h3><p>Shown at the top of the TV sidebar.</p><label for="pf_name">Name</label><input id="pf_name" data-pref="name" value="'+esc(pf("name",""))+'" placeholder="Your name" autocomplete="off"></div>'}
+const ACCS={red:["#ff4d5a","#e23d45"],blue:["#4aa8ff","#2f8fd8"],purple:["#a974ff","#8a4fe0"],green:["#3ddc97","#27b377"],orange:["#ff9a4d","#e8772a"]};
+function applyPrefs(){const f=S.pf||{},r=document.documentElement,A=ACCS[f.acc||"red"]||ACCS.red;r.style.setProperty("--red",A[0]);r.style.setProperty("--acc",A[1]);r.style.setProperty("--pz",{s:.85,m:1,l:1.2}[f.psize||"m"]);
+{const th=f.theme||(isTvMode()?"dark":"auto");if(th==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",th)}document.body.classList.toggle("nomo",!!f.nomo);document.body.classList.toggle("navfix",!!f.navfix)}
+function applySQ(){const q=STQ.trim().toLowerCase();document.querySelectorAll("section[data-sc]").forEach(sec=>{let any=false;sec.querySelectorAll(".panel").forEach(p=>{const m=!q||p.textContent.toLowerCase().includes(q)||(p.querySelector("h3")||{}).textContent;const hit=!q||p.textContent.toLowerCase().includes(q);p.hidden=!hit;if(hit)any=true});sec.hidden=q?!any:sec.dataset.sc!==SETC});document.querySelectorAll(".scat").forEach(b=>b.classList.toggle("on",!q&&b.dataset.scat===SETC))}
+document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("[data-scat]");if(c){SETC=c.dataset.scat;STQ="";const sq=$("#stq");if(sq)sq.value="";applySQ();const f=document.querySelector('.scat[data-scat="'+SETC+'"]');if(f&&document.body.classList.contains("tv"))f.focus({preventScroll:true});return}
+const v=e.target.closest&&e.target.closest("[data-sv]");if(v){EP.vs=+v.dataset.sv;render();setTimeout(()=>{const n=document.querySelector('[data-sv="'+EP.vs+'"]');if(n)n.focus({preventScroll:true})},30)}});
+document.addEventListener("input",e=>{if(e.target.id==="stq"){STQ=e.target.value;applySQ()}});
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.pref;if(!k)return;S.pf=S.pf||{};S.pf[k]=e.target.type==="checkbox"?e.target.checked:(k==="herosp"?+e.target.value:e.target.value);save();applyPrefs();if(k==="herosp"||k==="nohero"){clearInterval(SPOT.t);SPOT.t=0}if(k==="name"||k==="nohero")render();else applySQ()});
+{const _r2=render;render=function(){_r2();applyPrefs();if(S.tab==="settings"&&view===null)applySQ()}}
+applyPrefs();
 
 
 /* actor faces: fill missing photos from Wikipedia */
@@ -1212,7 +1296,7 @@ render();
 (function(){const b=document.getElementById("boot");if(!b)return;let done=0;
 function end(){if(done)return;done=1;b.classList.add("out");setTimeout(()=>b.remove(),600)}
 const rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-setTimeout(end,rm?700:2700);b.addEventListener("click",end)})();
+setTimeout(end,rm?700:(function(){try{return S.pf&&S.pf.noboot?400:2700}catch(e){return 2700}})());b.addEventListener("click",end)})();
 </script>
 </body>
 </html>
