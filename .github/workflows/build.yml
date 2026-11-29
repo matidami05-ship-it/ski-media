@@ -1779,8 +1779,8 @@ jobs:
                       if (k == KeyEvent.KEYCODE_MEDIA_REWIND) { seekBy(-10000); return true; }
                       if (k == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) { seekBy(30000); return true; }
                       if (!shown) {
-                          if (k == KeyEvent.KEYCODE_DPAD_LEFT) { seekBy(-10000); showControls(); return true; }
-                          if (k == KeyEvent.KEYCODE_DPAD_RIGHT) { seekBy(30000); showControls(); return true; }
+                          if (k == KeyEvent.KEYCODE_DPAD_LEFT) { seekBy(-10000L * (1 + Math.min(e.getRepeatCount() / 3, 5))); showControls(); return true; }
+                          if (k == KeyEvent.KEYCODE_DPAD_RIGHT) { seekBy(30000L * (1 + Math.min(e.getRepeatCount() / 3, 5))); showControls(); return true; }
                           if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) {
                               showControls();
                               playIcon.requestFocus();
@@ -1788,6 +1788,12 @@ jobs:
                           }
                       } else {
                           scheduleHide();
+                          View cf = getCurrentFocus();
+                          if ((k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) && (cf == null || cf == playIcon)) {
+                              long mult = 1 + Math.min(e.getRepeatCount() / 3, 5);
+                              seekBy(k == KeyEvent.KEYCODE_DPAD_LEFT ? -10000L * mult : 30000L * mult);
+                              return true;
+                          }
                           if (k == KeyEvent.KEYCODE_BACK) {
                               overlay.setVisibility(View.GONE);
                               return true;
