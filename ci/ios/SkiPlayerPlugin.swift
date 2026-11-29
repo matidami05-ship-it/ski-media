@@ -1,0 +1,411 @@
+import UIKit
+import AVFoundation
+import Capacitor
+import MobileVLCKit
+
+@objc(SkiPlayerPlugin)
+public class SkiPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "SkiPlayerPlugin"
+    public let jsName = "SkiPlayer"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "play", returnType: CAPPluginReturnPromise)
+    ]
+
+    @objc func play(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let s = call.getString("url"), let url = URL(string: s) else {
+                call.resolve(["error": "bad url"]); return
+            }
+            let vc = SkiPlayerVC()
+            vc.url = url
+            vc.titleText = call.getString("title") ?? ""
+            vc.subText = call.getString("sub") ?? ""
+            vc.startMs = Int32(call.getInt("pos") ?? 0)
+            vc.hasNext = call.getBool("next") ?? false
+            vc.askWatching = call.getBool("ask") ?? false
+            vc.badges = (call.getArray("badges") as? [String]) ?? []
+            vc.pg = (call.getArray("pg") as? [[String: Any]] ?? []).map { (($0["n"] as? String) ?? "", ($0["l"] as? String) ?? "") }
+            vc.episodes = (call.getArray("episodes") as? [[String: Any]] ?? []).map {
+                (($0["s"] as? Int) ?? 0, ($0["e"] as? Int) ?? 0, ($0["t"] as? String) ?? "")
+            }
+            vc.subs = (call.getArray("subs") as? [[String: Any]] ?? []).compactMap {
+                guard let u = $0["url"] as? String, let uu = URL(string: u) else { return nil }
+                return (uu, ($0["lang"] as? String) ?? "Sub")
+            }
+            vc.modalPresentationStyle = .fullScreen
+            vc.onDone = { res in call.resolve(res) }
+            guard let host = self.bridge?.viewController else { call.resolve(["error": "no view"]); return }
+            host.present(vc, animated: true)
+        }
+    }
+}
+
+final class SkiPlayerVC: UIViewController {
+    var url: URL!
+    var titleText = ""
+    var subText = ""
+    var startMs: Int32 = 0
+    var hasNext = false
+    var askWatching = false
+    var badges: [String] = []
+    var pg: [(String, String)] = []
+    var episodes: [(Int, Int, String)] = []
+    var subs: [(URL, String)] = []
+    var onDone: (([String: Any]) -> Void)?
+
+    private let player = VLCMediaPlayer()
+    private let video = UIView()
+    private let controls = UIView()
+    private let titleLbl = UILabel()
+    private let subLbl = UILabel()
+    private let endLbl = UILabel()
+    private let playBtn = UIButton(type: .system)
+    private let slider = UISlider()
+    private let elapsedLbl = UILabel()
+    private let remainLbl = UILabel()
+    private let spinner = UIActivityIndicatorView(style: .large)
+    private let pgCard = UILabel()
+    private let endCard = UIView()
+    private let endTitle = UILabel()
+    private let endPrimary = UIButton(type: .system)
+    private let endSecondary = UIButton(type: .system)
+    private var timer: Timer?
+    private var hideTimer: Timer?
+    private var countdown: Timer?
+    private var started = false
+    private var finished = false
+    private var seeking = false
+    private var ended = false
+    private var lastPos: Int32 = 0
+    private var lastDur: Int32 = 0
+
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscape }
+    override var preferredInterfaceOrientationForPresentation: UIInterfaceOrientation { .landscapeRight }
+    override var prefersStatusBarHidden: Bool { true }
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .black
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+        try? AVAudioSession.sharedInstance().setActive(true)
+        UIApplication.shared.isIdleTimerDisabled = true
+
+        video.frame = view.bounds
+        video.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(video)
+        video.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(toggleControls)))
+
+        buildControls()
+        buildCards()
+
+        spinner.color = .white
+        spinner.center = view.center
+        spinner.autoresizingMask = [.flexibleLeftMargin, .flexibleRightMargin, .flexibleTopMargin, .flexibleBottomMargin]
+        view.addSubview(spinner)
+        spinner.startAnimating()
+
+        player.drawable = video
+        player.media = VLCMedia(url: url)
+        player.play()
+        timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.tick() }
+        scheduleHide()
+    }
+
+    private func mkButton(_ title: String, _ sel: Selector, size: CGFloat = 15) -> UIButton {
+        let b = UIButton(type: .system)
+        b.setTitle(title, for: .normal)
+        b.titleLabel?.font = .systemFont(ofSize: size, weight: .semibold)
+        b.tintColor = .white
+        b.addTarget(self, action: sel, for: .touchUpInside)
+        return b
+    }
+
+    private func buildControls() {
+        controls.frame = view.bounds
+        controls.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        controls.backgroundColor = UIColor.black.withAlphaComponent(0.45)
+        view.addSubview(controls)
+
+        let close = mkButton("✕", #selector(closeTapped), size: 22)
+        titleLbl.text = titleText
+        titleLbl.font = .systemFont(ofSize: 17, weight: .bold)
+        titleLbl.textColor = .white
+        subLbl.text = ([subText] + badges).filter { !$0.isEmpty }.joined(separator: "  ·  ")
+        subLbl.font = .systemFont(ofSize: 13)
+        subLbl.textColor = UIColor.white.withAlphaComponent(0.75)
+        endLbl.font = .systemFont(ofSize: 14, weight: .semibold)
+        endLbl.textColor = .white
+        endLbl.textAlignment = .right
+
+        let titles = UIStackView(arrangedSubviews: [titleLbl, subLbl])
+        titles.axis = .vertical
+        let top = UIStackView(arrangedSubviews: [close, titles, endLbl])
+        top.axis = .horizontal
+        top.spacing = 14
+        top.alignment = .center
+        top.translatesAutoresizingMaskIntoConstraints = false
+        controls.addSubview(top)
+
+        let back = mkButton("⟲10", #selector(back10), size: 22)
+        playBtn.setTitle("❚❚", for: .normal)
+        playBtn.titleLabel?.font = .systemFont(ofSize: 36, weight: .bold)
+        playBtn.tintColor = .white
+        playBtn.addTarget(self, action: #selector(togglePlay), for: .touchUpInside)
+        let fwd = mkButton("10⟳", #selector(fwd10), size: 22)
+        let mid = UIStackView(arrangedSubviews: [back, playBtn, fwd])
+        mid.axis = .horizontal
+        mid.spacing = 56
+        mid.alignment = .center
+        mid.translatesAutoresizingMaskIntoConstraints = false
+        controls.addSubview(mid)
+
+        slider.minimumValue = 0
+        slider.maximumValue = 1
+        slider.tintColor = UIColor(red: 0.2, green: 0.8, blue: 0.95, alpha: 1)
+        slider.addTarget(self, action: #selector(seekBegan), for: .touchDown)
+        slider.addTarget(self, action: #selector(seekEnded), for: [.touchUpInside, .touchUpOutside, .touchCancel])
+        for l in [elapsedLbl, remainLbl] {
+            l.font = .monospacedDigitSystemFont(ofSize: 13, weight: .medium)
+            l.textColor = .white
+        }
+        elapsedLbl.text = "0:00"
+        remainLbl.text = "-0:00"
+        let bar = UIStackView(arrangedSubviews: [elapsedLbl, slider, remainLbl])
+        bar.axis = .horizontal
+        bar.spacing = 10
+        bar.alignment = .center
+
+        var btns: [UIView] = [mkButton("Audio", #selector(pickAudio)), mkButton("Subtitles", #selector(pickSubs))]
+        if !episodes.isEmpty { btns.append(mkButton("Episodes", #selector(pickEpisode))) }
+        if hasNext { btns.append(mkButton("Next ▶", #selector(nextTapped))) }
+        let row = UIStackView(arrangedSubviews: btns)
+        row.axis = .horizontal
+        row.spacing = 26
+        row.distribution = .equalSpacing
+        let bottom = UIStackView(arrangedSubviews: [bar, row])
+        bottom.axis = .vertical
+        bottom.spacing = 8
+        bottom.translatesAutoresizingMaskIntoConstraints = false
+        controls.addSubview(bottom)
+
+        let g = controls.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            top.topAnchor.constraint(equalTo: g.topAnchor, constant: 12),
+            top.leadingAnchor.constraint(equalTo: g.leadingAnchor, constant: 20),
+            top.trailingAnchor.constraint(equalTo: g.trailingAnchor, constant: -20),
+            mid.centerXAnchor.constraint(equalTo: controls.centerXAnchor),
+            mid.centerYAnchor.constraint(equalTo: controls.centerYAnchor),
+            bottom.leadingAnchor.constraint(equalTo: g.leadingAnchor, constant: 24),
+            bottom.trailingAnchor.constraint(equalTo: g.trailingAnchor, constant: -24),
+            bottom.bottomAnchor.constraint(equalTo: g.bottomAnchor, constant: -14)
+        ])
+    }
+
+    private func buildCards() {
+        pgCard.numberOfLines = 0
+        pgCard.font = .systemFont(ofSize: 13, weight: .medium)
+        pgCard.textColor = .white
+        pgCard.backgroundColor = UIColor.black.withAlphaComponent(0.7)
+        pgCard.layer.cornerRadius = 10
+        pgCard.layer.masksToBounds = true
+        pgCard.isHidden = true
+        pgCard.frame = CGRect(x: 24, y: 60, width: 300, height: 120)
+        view.addSubview(pgCard)
+
+        endCard.backgroundColor = UIColor.black.withAlphaComponent(0.85)
+        endCard.layer.cornerRadius = 16
+        endCard.isHidden = true
+        endTitle.font = .systemFont(ofSize: 20, weight: .bold)
+        endTitle.textColor = .white
+        endTitle.textAlignment = .center
+        endTitle.numberOfLines = 0
+        endPrimary.titleLabel?.font = .systemFont(ofSize: 17, weight: .bold)
+        endPrimary.backgroundColor = .white
+        endPrimary.setTitleColor(.black, for: .normal)
+        endPrimary.layer.cornerRadius = 10
+        endPrimary.addTarget(self, action: #selector(endPrimaryTapped), for: .touchUpInside)
+        endSecondary.setTitle("Exit", for: .normal)
+        endSecondary.tintColor = .white
+        endSecondary.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
+        let st = UIStackView(arrangedSubviews: [endTitle, endPrimary, endSecondary])
+        st.axis = .vertical
+        st.spacing = 14
+        st.translatesAutoresizingMaskIntoConstraints = false
+        endCard.addSubview(st)
+        endCard.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(endCard)
+        NSLayoutConstraint.activate([
+            endCard.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            endCard.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            endCard.widthAnchor.constraint(equalToConstant: 340),
+            st.topAnchor.constraint(equalTo: endCard.topAnchor, constant: 22),
+            st.bottomAnchor.constraint(equalTo: endCard.bottomAnchor, constant: -18),
+            st.leadingAnchor.constraint(equalTo: endCard.leadingAnchor, constant: 22),
+            st.trailingAnchor.constraint(equalTo: endCard.trailingAnchor, constant: -22),
+            endPrimary.heightAnchor.constraint(equalToConstant: 46)
+        ])
+    }
+
+    private func fmt(_ ms: Int32) -> String {
+        let t = max(0, Int(ms) / 1000)
+        let h = t / 3600, m = (t % 3600) / 60, s = t % 60
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
+    }
+
+    private func tick() {
+        if finished { return }
+        let pos = player.time.intValue
+        let dur = player.media?.length.intValue ?? 0
+        if pos > 0 { lastPos = pos }
+        if dur > 0 { lastDur = dur }
+        let st = player.state
+        if st == .error { finish(["error": "playback failed"]); return }
+        if st == .ended || st == .stopped, started, !ended { onEnded(); return }
+        if player.isPlaying {
+            if !started {
+                started = true
+                spinner.stopAnimating()
+                if startMs > 5000 { player.time = VLCTime(int: startMs) }
+                for s in subs { player.addPlaybackSlave(s.0, type: .subtitle, enforce: false) }
+                showPG()
+            }
+            spinner.stopAnimating()
+        } else if st == .buffering || st == .opening {
+            spinner.startAnimating()
+        }
+        playBtn.setTitle(player.isPlaying ? "❚❚" : "▶", for: .normal)
+        if !seeking && dur > 0 {
+            slider.value = Float(pos) / Float(dur)
+            elapsedLbl.text = fmt(pos)
+            remainLbl.text = "-" + fmt(dur - pos)
+            let end = Date().addingTimeInterval(Double(dur - pos) / 1000)
+            let f = DateFormatter(); f.dateFormat = "h:mm a"
+            endLbl.text = "Ends " + f.string(from: end)
+        }
+    }
+
+    private func showPG() {
+        guard startMs < 5000, !pg.isEmpty else { return }
+        let lines = pg.prefix(5).map { "\($0.0): \($0.1)" }.joined(separator: "\n")
+        pgCard.text = "  Parents guide\n" + lines.split(separator: "\n").map { "  " + $0 }.joined(separator: "\n") + "\n"
+        let w = min(view.bounds.width - 48, 360)
+        let h = pgCard.sizeThatFits(CGSize(width: w, height: 400)).height
+        pgCard.frame = CGRect(x: 24, y: 60, width: w, height: h)
+        pgCard.isHidden = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 7) { [weak self] in self?.pgCard.isHidden = true }
+    }
+
+    private func onEnded() {
+        ended = true
+        controls.isHidden = true
+        endCard.isHidden = false
+        if askWatching {
+            endTitle.text = "Are you still watching?"
+            endPrimary.setTitle(hasNext ? "Continue" : "Close", for: .normal)
+        } else if hasNext {
+            var n = 8
+            endTitle.text = "Up next in \(n)"
+            endPrimary.setTitle("Play now", for: .normal)
+            countdown = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] t in
+                n -= 1
+                if n <= 0 { t.invalidate(); self?.finishNext(asked: false) }
+                else { self?.endTitle.text = "Up next in \(n)" }
+            }
+        } else {
+            finish([:])
+        }
+    }
+
+    @objc private func endPrimaryTapped() {
+        if hasNext { finishNext(asked: askWatching) } else { closeTapped() }
+    }
+
+    private func finishNext(asked: Bool) {
+        countdown?.invalidate()
+        finish(["next": true, "ended": true, "asked": asked])
+    }
+
+    @objc private func toggleControls() {
+        if ended { return }
+        controls.isHidden.toggle()
+        if !controls.isHidden { scheduleHide() }
+    }
+
+    private func scheduleHide() {
+        hideTimer?.invalidate()
+        hideTimer = Timer.scheduledTimer(withTimeInterval: 4, repeats: false) { [weak self] _ in
+            guard let self = self, !self.ended, self.player.isPlaying else { return }
+            self.controls.isHidden = true
+        }
+    }
+
+    @objc private func togglePlay() {
+        if player.isPlaying { player.pause() } else { player.play() }
+        scheduleHide()
+    }
+    @objc private func back10() { player.time = VLCTime(int: max(0, player.time.intValue - 10000)); scheduleHide() }
+    @objc private func fwd10() { player.time = VLCTime(int: player.time.intValue + 10000); scheduleHide() }
+    @objc private func seekBegan() { seeking = true; hideTimer?.invalidate() }
+    @objc private func seekEnded() {
+        let dur = player.media?.length.intValue ?? 0
+        if dur > 0 { player.time = VLCTime(int: Int32(Float(dur) * slider.value)) }
+        seeking = false
+        scheduleHide()
+    }
+    @objc private func nextTapped() { finish(["next": true, "ended": false]) }
+    @objc private func closeTapped() { finish([:]) }
+
+    private func sheet(_ title: String, _ items: [(String, Int32)], current: Int32, apply: @escaping (Int32) -> Void) {
+        let a = UIAlertController(title: title, message: nil, preferredStyle: .actionSheet)
+        for it in items {
+            let act = UIAlertAction(title: (it.1 == current ? "✓ " : "") + it.0, style: .default) { _ in apply(it.1) }
+            a.addAction(act)
+        }
+        a.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        a.popoverPresentationController?.sourceView = view
+        a.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 40, width: 1, height: 1)
+        present(a, animated: true)
+    }
+
+    private func tracks(_ names: [Any]?, _ idx: [Any]?) -> [(String, Int32)] {
+        guard let n = names, let i = idx, n.count == i.count else { return [] }
+        return (0..<n.count).map { (String(describing: n[$0]), (i[$0] as? NSNumber)?.int32Value ?? -1) }
+    }
+
+    @objc private func pickAudio() {
+        let t = tracks(player.audioTrackNames, player.audioTrackIndexes)
+        guard !t.isEmpty else { return }
+        sheet("Audio", t, current: player.currentAudioTrackIndex) { [weak self] i in self?.player.currentAudioTrackIndex = i }
+    }
+    @objc private func pickSubs() {
+        let t = tracks(player.videoSubTitlesNames, player.videoSubTitlesIndexes)
+        guard !t.isEmpty else { return }
+        sheet("Subtitles", t, current: player.currentVideoSubTitleIndex) { [weak self] i in self?.player.currentVideoSubTitleIndex = i }
+    }
+    @objc private func pickEpisode() {
+        let a = UIAlertController(title: "Episodes", message: nil, preferredStyle: .actionSheet)
+        for e in episodes.prefix(60) {
+            a.addAction(UIAlertAction(title: "S\(e.0)E\(e.1)  \(e.2)", style: .default) { [weak self] _ in
+                self?.finish(["ep": "\(e.0):\(e.1)"])
+            })
+        }
+        a.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        a.popoverPresentationController?.sourceView = view
+        a.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 40, width: 1, height: 1)
+        present(a, animated: true)
+    }
+
+    private func finish(_ extra: [String: Any]) {
+        if finished { return }
+        finished = true
+        timer?.invalidate(); hideTimer?.invalidate(); countdown?.invalidate()
+        let pos = player.time.intValue > 0 ? player.time.intValue : lastPos
+        player.stop()
+        UIApplication.shared.isIdleTimerDisabled = false
+        var res: [String: Any] = ["position": Int(pos), "duration": Int(lastDur), "ended": ended]
+        for (k, v) in extra { res[k] = v }
+        if extra["error"] != nil { res = extra }
+        dismiss(animated: true) { [weak self] in self?.onDone?(res) }
+    }
+}

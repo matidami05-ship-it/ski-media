@@ -28,24 +28,20 @@ jobs:
             [ -z "${!v}" ] && missing="$missing $v"
           done
           if [ -n "$missing" ]; then
-            echo "::warning::TestFlight skipped — missing secrets:$missing"
+            echo "::warning::TestFlight upload skipped — missing secrets:$missing (the build is still compile-checked)"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: actions/checkout@v4
-        if: steps.check.outputs.skip != 'true'
 
       - name: Pick newest Xcode
-        if: steps.check.outputs.skip != 'true'
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
 
       - uses: actions/setup-node@v4
-        if: steps.check.outputs.skip != 'true'
         with:
           node-version: 20
 
       - name: Build the iOS project (Capacitor)
-        if: steps.check.outputs.skip != 'true'
         run: |
           set -e
           mkdir -p www
@@ -66,8 +62,29 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes:0 string audio" "$PL" 2>/dev/null || true
           # App icon
           cp ci/ios-icon-1024.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          # URL scheme so stremio:// addon links open the app
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" "$PL" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" "$PL" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" "$PL" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string stremio" "$PL" 2>/dev/null || true
+          # Native player (VLC) so MKV and debrid streams play
+          cp ci/ios/SkiPlayerPlugin.swift ci/ios/MainViewController.swift ios/App/App/
+          ruby -e 'require "xcodeproj"; p=Xcodeproj::Project.open("ios/App/App.xcodeproj"); t=p.targets.find{|x|x.name=="App"}; g=p.main_group["App"]; %w[SkiPlayerPlugin.swift MainViewController.swift].each{|f| t.add_file_references([g.new_file(f)])}; p.save'
+          SB=ios/App/App/Base.lproj/Main.storyboard
+          sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="MainViewController" customModule="App"/' "$SB"
+          grep -q MainViewController "$SB" || { echo "::error::storyboard patch failed"; exit 1; }
+          sed -i '' "/capacitor_pods/a\\
+\\  pod 'MobileVLCKit', '3.6.0'
+" ios/App/Podfile
+          (cd ios/App && pod install)
           # Build number must go up on every upload
           sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = 1.0;/" ios/App/App.xcodeproj/project.pbxproj
+
+      - name: Compile check (no signing)
+        if: steps.check.outputs.skip == 'true'
+        run: |
+          set -o pipefail
+          xcodebuild build -workspace ios/App/App.xcworkspace -scheme App -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tee build.log | tail -5 || { grep -E "error:" build.log | head -30 | while read -r l; do echo "::error::$l"; done; exit 1; }
 
       - name: Write API key
         if: steps.check.outputs.skip != 'true'

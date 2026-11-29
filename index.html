@@ -508,7 +508,8 @@ else if(pv.requestFullscreen){pv.requestFullscreen().then(()=>{try{screen.orient
 load("orig",getPos(posKey(m,cur.s,cur.e)));kick();scrobbleVideo(v,m)}
 let LAST={url:"",title:"",vi:-1};
 function skiP(){const C=window.Capacitor;const P=C&&C.Plugins&&C.Plugins.SkiPlayer;return P&&typeof P.play==="function"?P:null}
-function useSki(){return S.player==="ski"&&Ski.native()&&!!skiP()}
+function isIOS(){const C=window.Capacitor;return !!(C&&C.getPlatform&&C.getPlatform()==="ios")}
+function useSki(){return Ski.native()&&!!skiP()&&(S.player==="ski"||(isIOS()&&S.player!=="app"))}
 function isAndroid(){const C=window.Capacitor;return !!(C&&C.getPlatform&&C.getPlatform()==="android")}
 function useVlc(){return S.player!=="app"&&Ski.native()&&isAndroid()}
 function fmtT(t){t=Math.max(0,Math.floor(t||0));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")}
