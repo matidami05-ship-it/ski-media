@@ -73,9 +73,8 @@ jobs:
           SB=ios/App/App/Base.lproj/Main.storyboard
           sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="MainViewController" customModule="App"/' "$SB"
           grep -q MainViewController "$SB" || { echo "::error::storyboard patch failed"; exit 1; }
-          sed -i '' "/capacitor_pods/a\\
-\\  pod 'MobileVLCKit', '3.6.0'
-" ios/App/Podfile
+          perl -pi -e 's/^(\s*capacitor_pods.*)$/$1\n  pod "MobileVLCKit", "3.6.0"/' ios/App/Podfile
+          grep -q MobileVLCKit ios/App/Podfile || { echo "::error::Podfile patch failed"; exit 1; }
           (cd ios/App && pod install)
           # Build number must go up on every upload
           sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = 1.0;/" ios/App/App.xcodeproj/project.pbxproj
