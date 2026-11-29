@@ -83,7 +83,16 @@ jobs:
         if: steps.check.outputs.skip == 'true'
         run: |
           set -o pipefail
-          xcodebuild build -workspace ios/App/App.xcworkspace -scheme App -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tee build.log | tail -5 || { grep -E "error:" build.log | head -30 | while read -r l; do echo "::error::$l"; done; exit 1; }
+          xcodebuild build -workspace ios/App/App.xcworkspace -scheme App -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" -derivedDataPath dd | tee build.log | tail -5 || { grep -E "error:" build.log | head -30 | while read -r l; do echo "::error::$l"; done; exit 1; }
+          rm -rf Payload && mkdir Payload && cp -R dd/Build/Products/Release-iphoneos/App.app Payload/ 2>/dev/null || cp -R dd/Build/Products/Debug-iphoneos/App.app Payload/
+          zip -qry ski-media-unsigned.ipa Payload
+
+      - name: Upload unsigned IPA
+        if: steps.check.outputs.skip == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ski-media-unsigned-ipa
+          path: ski-media-unsigned.ipa
 
       - name: Write API key
         if: steps.check.outputs.skip != 'true'
