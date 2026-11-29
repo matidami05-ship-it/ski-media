@@ -1,6 +1,6 @@
 import glob, re
 from PIL import Image
-BG = (11, 17, 24)
+BG = (245, 245, 243)
 logo = Image.open("ci/ios-icon-1024.png").convert("RGBA")
 n = 0
 for f in glob.glob("android/app/src/main/res/drawable*/splash.png"):
@@ -19,7 +19,7 @@ p = "android/app/src/main/res/values/styles.xml"
 s = open(p).read()
 m = re.search(r'(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)(.*?)(</style>)', s, re.S)
 if m:
-    add = '\n        <item name="windowSplashScreenBackground">#0B1118</item>\n        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>\n    '
+    add = '\n        <item name="windowSplashScreenBackground">#F5F5F3</item>\n        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>\n    '
     s = s[:m.end(2)] + add + s[m.end(2):]
     open(p, "w").write(s)
     print("styles patched")
