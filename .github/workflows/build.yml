@@ -1940,8 +1940,9 @@ jobs:
                                     while (recvOn && !srv.isClosed()) {
                                         try {
                                             java.net.Socket c = srv.accept();
-                                            c.setSoTimeout(15000);
-                                            handleRecv(c);
+                                  c.setSoTimeout(15000);
+                                  final java.net.Socket cc = c;
+                                  new Thread(() -> { try { handleRecv(cc); } catch (Exception e) { try { cc.close(); } catch (Exception x) { } } }).start();
                                         } catch (Exception e) { }
                                     }
                                 }).start();
