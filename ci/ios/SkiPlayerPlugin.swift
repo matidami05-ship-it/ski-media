@@ -78,6 +78,9 @@ final class SkiPlayerVC: UIViewController {
     private var ended = false
     private var lastPos: Int32 = 0
     private var lastDur: Int32 = 0
+    private var aspectMode = 0
+    private let aspectNames = ["Fit", "Fill", "16:9", "4:3", "Stretch"]
+    private var openedAt = Date()
 
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscape }
     override var preferredInterfaceOrientationForPresentation: UIInterfaceOrientation { .landscapeRight }
@@ -106,7 +109,9 @@ final class SkiPlayerVC: UIViewController {
         spinner.startAnimating()
 
         player.drawable = video
-        player.media = VLCMedia(url: url)
+        let media = VLCMedia(url: url)
+        media.addOptions(["network-caching": 4000, "http-user-agent": "Mozilla/5.0 (iPhone) SkiMedia"])
+        player.media = media
         player.play()
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.tick() }
         scheduleHide()
@@ -140,7 +145,12 @@ final class SkiPlayerVC: UIViewController {
 
         let titles = UIStackView(arrangedSubviews: [titleLbl, subLbl])
         titles.axis = .vertical
+        close.setContentHuggingPriority(.required, for: .horizontal)
+        endLbl.setContentHuggingPriority(.required, for: .horizontal)
+        endLbl.setContentCompressionResistancePriority(.required, for: .horizontal)
+        titles.setContentHuggingPriority(.defaultLow, for: .horizontal)
         let top = UIStackView(arrangedSubviews: [close, titles, endLbl])
+        top.distribution = .fill
         top.axis = .horizontal
         top.spacing = 14
         top.alignment = .center
@@ -162,6 +172,11 @@ final class SkiPlayerVC: UIViewController {
 
         slider.minimumValue = 0
         slider.maximumValue = 1
+        let dot = UIGraphicsImageRenderer(size: CGSize(width: 16, height: 16)).image { _ in
+            UIColor.white.setFill(); UIBezierPath(ovalIn: CGRect(x: 0, y: 0, width: 16, height: 16)).fill()
+        }
+        slider.setThumbImage(dot, for: .normal)
+        slider.setThumbImage(dot, for: .highlighted)
         slider.tintColor = UIColor(red: 0.2, green: 0.8, blue: 0.95, alpha: 1)
         slider.addTarget(self, action: #selector(seekBegan), for: .touchDown)
         slider.addTarget(self, action: #selector(seekEnded), for: [.touchUpInside, .touchUpOutside, .touchCancel])
@@ -176,7 +191,7 @@ final class SkiPlayerVC: UIViewController {
         bar.spacing = 10
         bar.alignment = .center
 
-        var btns: [UIView] = [mkButton("Audio", #selector(pickAudio)), mkButton("Subtitles", #selector(pickSubs))]
+        var btns: [UIView] = [mkButton("Audio", #selector(pickAudio)), mkButton("Subtitles", #selector(pickSubs)), mkButton("Screen: Fit", #selector(cycleAspect))]
         if !episodes.isEmpty { btns.append(mkButton("Episodes", #selector(pickEpisode))) }
         if hasNext { btns.append(mkButton("Next ▶", #selector(nextTapped))) }
         let row = UIStackView(arrangedSubviews: btns)
@@ -260,6 +275,7 @@ final class SkiPlayerVC: UIViewController {
         if pos > 0 { lastPos = pos }
         if dur > 0 { lastDur = dur }
         let st = player.state
+        if !started && Date().timeIntervalSince(openedAt) > 75 { finish(["error": "timed out"]); return }
         if st == .error { finish(["error": "playback failed"]); return }
         if st == .ended || st == .stopped, started, !ended { onEnded(); return }
         if player.isPlaying {
@@ -351,6 +367,29 @@ final class SkiPlayerVC: UIViewController {
         let dur = player.media?.length.intValue ?? 0
         if dur > 0 { player.time = VLCTime(int: Int32(Float(dur) * slider.value)) }
         seeking = false
+        scheduleHide()
+    }
+    @objc private func cycleAspect(_ b: UIButton) {
+        aspectMode = (aspectMode + 1) % aspectNames.count
+        let name = aspectNames[aspectMode]
+        b.setTitle("Screen: " + name, for: .normal)
+        player.scaleFactor = 0
+        player.videoAspectRatio = nil
+        let sc = UIScreen.main.scale
+        let vs = player.videoSize
+        switch name {
+        case "Fill":
+            if vs.width > 0 && vs.height > 0 {
+                let f = max(video.bounds.width * sc / vs.width, video.bounds.height * sc / vs.height)
+                player.scaleFactor = Float(f)
+            }
+        case "16:9": "16:9".withCString { player.videoAspectRatio = UnsafeMutablePointer(mutating: $0) }
+        case "4:3": "4:3".withCString { player.videoAspectRatio = UnsafeMutablePointer(mutating: $0) }
+        case "Stretch":
+            let r = "\(Int(video.bounds.width)):\(Int(video.bounds.height))"
+            r.withCString { player.videoAspectRatio = UnsafeMutablePointer(mutating: $0) }
+        default: break
+        }
         scheduleHide()
     }
     @objc private func nextTapped() { finish(["next": true, "ended": false]) }
