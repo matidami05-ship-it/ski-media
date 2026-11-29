@@ -185,7 +185,7 @@ html,body{overflow-x:hidden;max-width:100%}#scr{overflow-x:hidden}
 input,select,textarea{font-size:16px}
 body.tv{flex-direction:row;font-size:20px}
 body.tv #scr{flex:1;min-width:0}
-body.tv nav{order:-1;flex-direction:column;justify-content:center;width:110px;height:calc(100vh - 28px);box-sizing:border-box;overflow:hidden;margin:14px 0 14px 14px;padding:8px 6px;gap:4px;border-radius:28px}
+body.tv nav{order:-1;flex-direction:column;justify-content:center;width:110px;height:calc(100vh - 28px);box-sizing:border-box;overflow:visible;margin:14px 0 14px 14px;padding:8px 6px;gap:4px;border-radius:28px}
 body.tv nav button{flex:1 1 0;min-height:0;font-size:13px;padding:4px 0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 body.tv nav button svg{width:min(28px,5vh);height:min(28px,5vh)}
 body.tv header{padding:calc(env(safe-area-inset-top,0px) + 14px) 36px 10px}
@@ -208,7 +208,7 @@ body.tv .card:focus,body.tv .vc:focus{outline:none;box-shadow:none}
 body.tv .card:focus .poster,body.tv .vc:focus .vp{outline:4px solid #fff;outline-offset:2px}
 body.tv button:not(.card):not(.vc):focus,body.tv [tabindex]:focus,body.tv input:focus,body.tv select:focus{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 8px rgba(255,255,255,.18)}
 body.tv .card:focus,body.tv .vc:focus,body.tv .hz:focus{transform:scale(1.06);z-index:2}
-body.tv nav button:focus{background:rgba(255,255,255,.14)}
+body.tv nav button:focus{background:rgba(255,255,255,.2);outline:4px solid #fff!important;outline-offset:-4px!important;box-shadow:none!important}
 .epb{display:block;height:3px;background:rgba(255,255,255,.14);border-radius:2px;margin:6px 0 0;overflow:hidden}.epb u{display:block;height:100%;background:var(--red);text-decoration:none}
 .cldr{cursor:pointer}
 body.dvw header{display:none}
