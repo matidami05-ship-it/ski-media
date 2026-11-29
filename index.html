@@ -367,7 +367,7 @@ body.hl-compact #hero,body.hl-mosaic #hero{display:none}body.hl-mosaic #arows .r
 #who h1{font-size:44px;margin:8px 0 28px}#who small{letter-spacing:.3em;font-size:13px;opacity:.7}.whc{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}.whw{display:flex;flex-direction:column;gap:8px;align-items:center}
 .whp{width:170px;height:210px;border-radius:22px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer}.whp i{font-style:normal;width:84px;height:84px;border-radius:50%;background:var(--acc,#e23d45);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800}.whp b{font-size:22px}.whp:focus,.whp.cur{border-color:#fff;transform:scale(1.06);outline:0}
 .whm,.wadd button,.whd{margin-top:26px;background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:12px 26px;font:inherit;font-size:18px;cursor:pointer}.whd{margin-top:0;padding:6px 16px;font-size:15px}.whm:focus,.wadd button:focus,.whd:focus{background:#fff;color:#000;outline:0}.wadd{margin-top:24px;display:flex;gap:10px;justify-content:center;align-items:center}.wadd button{margin-top:0}.wadd input{font-size:18px;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);color:#fff}
-body.tv nav{background:#121b25!important;opacity:1!important;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 20px 60px rgba(0,0,0,.7)!important}body.tv #app{transition:filter .2s}body.tv:has(nav:focus-within) #app{filter:brightness(.3) blur(3px)}
+body.tv nav{background:#121b25!important;opacity:1!important;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 20px 60px rgba(0,0,0,.7)!important}body.tv:has(nav:focus-within)::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:59;pointer-events:none}
 </style>
 </head>
 <body>
@@ -870,7 +870,7 @@ const rel=v.filter(x=>x.season>0&&x.episode>0&&(x.released||x.firstAired)).map(x
 c=S.ne[m.id]=rel?{ts:now,s:rel.s,e:rel.e,t:rel.t}:{ts:now};changed=true}
 const fresh=c.t&&now-c.t<21*864e5&&!S.eps[m.id+"|"+c.s+"|"+c.e]&&!S.watched[m.id];
 if(fresh){if(!NEWEP[m.id]){NEWEP[m.id]={s:c.s,e:c.e};changed=true}}else if(NEWEP[m.id]){delete NEWEP[m.id];changed=true}}
-if(changed){save();if(view===null&&(S.tab==="home"||S.tab==="lib")&&!document.querySelector("input:focus"))render()}}
+if(changed){save();if(view===null&&(S.tab==="home"||S.tab==="lib")&&!document.querySelector("input:focus")&&!document.body.classList.contains("tv"))render()}}
 function episodesHtml(i){const m=CAT[i],id=m.aid||m.id,l=epList(i);
 if(!l.length){if(EPF[m.id]===1||(!(id in MT)&&/^tt\d+$/.test(id)))return'<h2>Episodes</h2><p class="meta">Loading episodes...</p>';
 return'<h2>Episodes</h2><p class="meta">No episode list found. Enter the episode to play.</p><div style="display:flex;gap:8px"><input id="sn" type="number" min="1" value="'+EP.s+'" aria-label="Season"><input id="en" type="number" min="1" value="'+EP.e+'" aria-label="Episode"></div>'}
@@ -1259,8 +1259,12 @@ if(!sc||!sc.contains(el)){try{el.scrollIntoView({block:"nearest",inline:"nearest
 const r=el.getBoundingClientRect(),s=sc.getBoundingClientRect(),pad=s.height*.16;
 if(r.top<s.top+pad||r.bottom>s.bottom-pad){const t=sc.scrollTop+(r.top-s.top)-(s.height-r.height)/2;sc.scrollTo({top:Math.max(0,t),behavior:"smooth"})}
 const row=el.closest(".row,.crow,.sp");if(row&&row.scrollWidth>row.clientWidth+4){const rr=row.getBoundingClientRect(),x=row.scrollLeft+(r.left-rr.left)-(rr.width-r.width)/2;row.scrollTo({left:Math.max(0,x),behavior:"smooth"})}}
+const LF={sig:null,x:null,y:null};let LK=0;
+document.addEventListener("focusin",e=>{const t=e.target;if(!t||t===document.body||t.closest("nav")||!t.getBoundingClientRect)return;const r=t.getBoundingClientRect();LF.x=r.left+r.width/2;LF.y=r.top+r.height/2;LF.sig=focusSig()},true);
 function go(dx,dy){const a=document.activeElement,list=cands();if(!list.length)return false;
-if(!a||a===document.body||!list.includes(a)){const f=list.find(e=>e.closest("nav"))||list[0];f.focus();return true}
+if(!a||a===document.body||!list.includes(a)){let f=null;if(LF.sig){try{f=document.querySelector(LF.sig)}catch(e){}if(f&&!list.includes(f))f=null}
+if(!f&&LF.x!=null){let bd=1e12;for(const e of list){if(e.closest("nav"))continue;const q=e.getBoundingClientRect(),d=Math.hypot(q.left+q.width/2-LF.x,q.top+q.height/2-LF.y);if(d<bd){bd=d;f=e}}}
+if(!f)f=list.find(e=>e.closest("nav"))||list[0];f.focus({preventScroll:true});ensureVisible(f);return true}
 const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e12;
 for(const e of list){if(e===a)continue;const q=e.getBoundingClientRect(),ex=q.left+q.width/2,ey=q.top+q.height/2;
 const ddx=ex-cx,ddy=ey-cy;let main=dx?ddx*dx:ddy*dy;if(main<=2)continue;
@@ -1274,6 +1278,7 @@ document.addEventListener("keydown",e=>{if(!document.body.classList.contains("tv
 const a=document.activeElement,k=e.key;
 if((k==="Enter"||k===" ")&&a&&a.matches&&a.matches('[role="button"],.ep')&&!(a.tagName==="BUTTON")){e.preventDefault();a.click();return}
 const D={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];if(!D)return;
+if(e.repeat){const n=Date.now();if(n-LK<110){e.preventDefault();return}LK=n}
 if(a&&(a.tagName==="INPUT"&&!/checkbox|button/.test(a.type)&&D[0]!==0&&a.value))return;
 if(a&&a.tagName==="SELECT")return;
 if(go(D[0],D[1]))e.preventDefault()});
@@ -1312,6 +1317,7 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[da
 /* TV: on-screen keyboard only when a text box is clicked */
 const KBSEL='input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]):not([type=submit]),textarea';
 function kbLock(){if(!document.body.classList.contains("tv"))return;document.querySelectorAll(KBSEL).forEach(i=>{if(document.activeElement!==i||i.readOnly||i.dataset.kb!=="1"){i.dataset.im=i.dataset.im||i.getAttribute("inputmode")||"text";i.readOnly=true;i.setAttribute("inputmode","none");i.dataset.kb="0"}})}
+document.addEventListener("keydown",()=>{try{SPOT.hold=Date.now()+9000}catch(e){}},true);
 let KBO=0;function kbOpen(i){if(!i||!i.matches||!i.matches(KBSEL)||!document.body.classList.contains("tv")||i.dataset.kb==="1")return;KBO=1;i.dataset.kb="1";i.readOnly=false;i.setAttribute("inputmode",i.dataset.im||"text");i.blur();setTimeout(()=>{i.focus();try{const n=i.value.length;i.setSelectionRange(n,n)}catch(e){}setTimeout(()=>{KBO=0},150)},70)}
 document.addEventListener("click",e=>kbOpen(e.target.closest&&e.target.closest(KBSEL)),true);
 document.addEventListener("keydown",e=>{const a=document.activeElement;if(a&&a.matches&&a.matches(KBSEL)&&document.body.classList.contains("tv")){if((e.key==="Enter"||e.keyCode===23)&&a.dataset.kb!=="1"){e.preventDefault();kbOpen(a)}else if(a.dataset.kb==="1"&&(e.key==="Escape"||e.key==="Enter"&&a.tagName!=="TEXTAREA")){a.blur()}}},true);
