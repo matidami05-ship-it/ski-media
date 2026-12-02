@@ -73,7 +73,12 @@ jobs:
           grep -q MainViewController "$SB" || { echo "::error::storyboard patch failed"; exit 1; }
           perl -pi -e 's/^(\s*capacitor_pods.*)$/$1\n  pod "MobileVLCKit", "3.6.0"/' ios/App/Podfile
           grep -q MobileVLCKit ios/App/Podfile || { echo "::error::Podfile patch failed"; exit 1; }
+          # Xcode 27 only supports iOS 15+ deployment targets
+          sed -i '' "s/platform :ios, '13.0'/platform :ios, '15.0'/" ios/App/Podfile
+          grep -q "platform :ios, '15.0'" ios/App/Podfile || echo "::warning::Podfile platform not patched"
+          perl -0pi -e "s/(post_install do \|installer\|)/\$1\n  installer.pods_project.targets.each { |t| t.build_configurations.each { |c| c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0' } }/" ios/App/Podfile
           (cd ios/App && pod install)
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g" ios/App/App.xcodeproj/project.pbxproj
           # Build number must go up on every upload
           sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = 1.0;/" ios/App/App.xcodeproj/project.pbxproj
 
