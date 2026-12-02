@@ -201,7 +201,7 @@ jobs:
           T="$RUNNER_TEMP/cert"; mkdir -p "$T"
           # The encryption password comes from your API key secret, so the
           # encrypted file in the repo is useless without it.
-          PASS=$(openssl pkey -in "$KEY_PATH" -outform DER 2>/dev/null | openssl dgst -sha256 | awk '{print $NF}')
+          PASS=$(/usr/bin/openssl pkey -in "$KEY_PATH" -outform DER 2>/dev/null | /usr/bin/openssl dgst -sha256 | awk '{print $NF}')
           KC="$RUNNER_TEMP/sign.keychain-db"; KC_PASS=$(uuidgen); P12_PASS=$(uuidgen)
           security create-keychain -p "$KC_PASS" "$KC"
           security set-keychain-settings -lut 21600 "$KC"
@@ -255,7 +255,7 @@ jobs:
             ruby "$T/create.rb" "$T/req.csr" "$T/cert.cer"
             tar -czf "$T/bundle.tgz" -C "$T" key.pem cert.cer
             mkdir -p signing
-            openssl enc -aes-256-cbc -pbkdf2 -salt -pass "pass:$PASS" -in "$T/bundle.tgz" -out signing/dev.p12.enc
+            /usr/bin/openssl enc -aes-256-cbc -pbkdf2 -salt -pass "pass:$PASS" -in "$T/bundle.tgz" -out signing/dev.p12.enc
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add signing/dev.p12.enc
