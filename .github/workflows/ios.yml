@@ -209,10 +209,16 @@ jobs:
           security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
 
           have=0
-          if [ -f signing/dev.p12.enc ] && openssl enc -d -aes-256-cbc -pbkdf2 -pass "pass:$PASS" \
-               -in signing/dev.p12.enc -out "$T/bundle.tgz" 2>/dev/null && tar -xzf "$T/bundle.tgz" -C "$T" 2>/dev/null; then
-            have=1
-            echo "Using the saved signing certificate."
+          if [ -f signing/dev.p12.enc ]; then
+            # Try every openssl on the runner (newer macOS images ship a different one).
+            for O in openssl /usr/bin/openssl /opt/homebrew/bin/openssl /opt/homebrew/opt/openssl@3/bin/openssl /opt/homebrew/opt/openssl@1.1/bin/openssl /usr/local/bin/openssl; do
+              command -v "$O" >/dev/null 2>&1 || [ -x "$O" ] || continue
+              echo "Trying $O: $("$O" version 2>&1)"
+              if "$O" enc -d -aes-256-cbc -pbkdf2 -pass "pass:$PASS" -in signing/dev.p12.enc -out "$T/bundle.tgz" 2>"$T/oe.log" && tar -xzf "$T/bundle.tgz" -C "$T" 2>/dev/null; then
+                have=1; echo "Using the saved signing certificate."; break
+              fi
+              head -c 300 "$T/oe.log"
+            done
           fi
 
           if [ "$have" = 0 ] && [ -f signing/dev.p12.enc ]; then
