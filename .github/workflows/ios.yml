@@ -66,8 +66,21 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" "$PL" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string stremio" "$PL" 2>/dev/null || true
           # Native player (VLC) so MKV and debrid streams play
-          cp ci/ios/SkiPlayerPlugin.swift ci/ios/MainViewController.swift ios/App/App/
-          ruby -e 'require "xcodeproj"; p=Xcodeproj::Project.open("ios/App/App.xcodeproj"); t=p.targets.find{|x|x.name=="App"}; g=p.main_group["App"]; %w[SkiPlayerPlugin.swift MainViewController.swift].each{|f| t.add_file_references([g.new_file(f)])}; p.save'
+          cp ci/ios/SkiPlayerPlugin.swift ci/ios/MainViewController.swift ci/ios/SceneDelegate.swift ios/App/App/
+          ruby -e 'require "xcodeproj"; p=Xcodeproj::Project.open("ios/App/App.xcodeproj"); t=p.targets.find{|x|x.name=="App"}; g=p.main_group["App"]; %w[SkiPlayerPlugin.swift MainViewController.swift SceneDelegate.swift].each{|f| t.add_file_references([g.new_file(f)])}; p.save'
+          # iOS 27 SDK requires the UIScene lifecycle
+          /usr/libexec/PlistBuddy -c "Delete :UIMainStoryboardFile" "$PL" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Delete :UIApplicationSceneManifest" "$PL" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :UIApplicationSceneManifest dict" "$PL"
+          /usr/libexec/PlistBuddy -c "Add :UIApplicationSceneManifest:UIApplicationSupportsMultipleScenes bool false" "$PL"
+          /usr/libexec/PlistBuddy -c "Add :UIApplicationSceneManifest:UISceneConfigurations dict" "$PL"
+          /usr/libexec/PlistBuddy -c "Add :UIApplicationSceneManifest:UISceneConfigurations:UIWindowSceneSessionRoleApplication array" "$PL"
+          /usr/libexec/PlistBuddy -c "Add :UIApplicationSceneManifest:UISceneConfigurations:UIWindowSceneSessionRoleApplication:0 dict" "$PL"
+          /usr/libexec/PlistBuddy -c "Add :UIApplicationSceneManifest:UISceneConfigurations:UIWindowSceneSessionRoleApplication:0:UISceneConfigurationName string 'Default Configuration'" "$PL"
+          /usr/libexec/PlistBuddy -c "Add :UIApplicationSceneManifest:UISceneConfigurations:UIWindowSceneSessionRoleApplication:0:UISceneDelegateClassName string '\$(PRODUCT_MODULE_NAME).SceneDelegate'" "$PL"
+          AD=ios/App/App/AppDelegate.swift
+          perl -0pi -e 's/(var window: UIWindow\?\n)/$1\n    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {\n        let c = UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)\n        c.delegateClass = SceneDelegate.self\n        return c\n    }\n/' "$AD"
+          grep -q configurationForConnecting "$AD" || { echo "::error::AppDelegate patch failed"; exit 1; }
           SB=ios/App/App/Base.lproj/Main.storyboard
           sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="MainViewController" customModule="App"/' "$SB"
           grep -q MainViewController "$SB" || { echo "::error::storyboard patch failed"; exit 1; }
