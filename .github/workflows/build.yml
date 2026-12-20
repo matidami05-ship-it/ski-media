@@ -1571,6 +1571,9 @@ jobs:
                   player.setMediaItem(mb.build(), startPos > 0 ? startPos : 0L);
                   player.prepare();
                   player.setPlayWhenReady(true);
+                  applyBoost();
+                  handler.postDelayed(this::applyBoost, 1500);
+                  handler.postDelayed(this::applyBoost, 5000);
                   handler.post(tickRun);
                   scheduleHide();
               }
@@ -1937,9 +1940,28 @@ jobs:
                   if (player != null) player.pause();
               }
 
+              private android.media.audiofx.LoudnessEnhancer enhancer;
+              private int enhSession = -1;
+              private void applyBoost() {
+                  try {
+                      int db = Math.max(0, Math.min(12, getIntent().getIntExtra("boost", 0)));
+                      if (db == 0 || player == null) return;
+                      int sid = player.getAudioSessionId();
+                      if (sid == 0) return;
+                      if (enhancer == null || enhSession != sid) {
+                          if (enhancer != null) { try { enhancer.release(); } catch (Exception ex) { } }
+                          enhancer = new android.media.audiofx.LoudnessEnhancer(sid);
+                          enhSession = sid;
+                      }
+                      enhancer.setTargetGain(db * 100);
+                      enhancer.setEnabled(true);
+                  } catch (Exception ex) { }
+              }
+
               @Override
               protected void onDestroy() {
                   super.onDestroy();
+                  try { if (enhancer != null) enhancer.release(); } catch (Exception ex) { }
                   handler.removeCallbacksAndMessages(null);
                   if (player != null) {
                       player.release();
@@ -1976,6 +1998,8 @@ jobs:
                   Double pos = call.getDouble("pos", 0.0);
                   intent.putExtra("pos", pos == null ? 0L : (long) pos.doubleValue());
                   intent.putExtra("sub", call.getString("sub", ""));
+                  Integer bst = call.getInt("boost", 0);
+                  intent.putExtra("boost", bst == null ? 0 : bst);
                   intent.putExtra("mid", call.getString("mid", ""));
           JSArray pgA = call.getArray("pg");
           if (pgA != null) intent.putExtra("pg", pgA.toString());

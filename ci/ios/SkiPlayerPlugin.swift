@@ -21,6 +21,7 @@ public class SkiPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
             vc.titleText = call.getString("title") ?? ""
             vc.subText = call.getString("sub") ?? ""
             vc.startMs = Int32(call.getInt("pos") ?? 0)
+            vc.boostDb = call.getInt("boost") ?? 0
             vc.lang = call.getString("lang") ?? ""
             vc.hasNext = call.getBool("next") ?? false
             vc.askWatching = call.getBool("ask") ?? false
@@ -60,6 +61,7 @@ final class SkiPlayerVC: UIViewController, UIGestureRecognizerDelegate {
     var titleText = ""
     var subText = ""
     var startMs: Int32 = 0
+    var boostDb = 0
     var hasNext = false
     var askWatching = false
     var badges: [String] = []
@@ -344,6 +346,7 @@ final class SkiPlayerVC: UIViewController, UIGestureRecognizerDelegate {
         if player.isPlaying {
             if !started {
                 started = true
+                if boostDb > 0 { player.audio?.volume = Int32(min(200.0, 100.0 * pow(10.0, Double(boostDb) / 20.0))) }
                 lastTouch = Date()
                 controls.isHidden = false
                 spinner.stopAnimating()
