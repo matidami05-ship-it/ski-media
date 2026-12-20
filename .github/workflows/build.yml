@@ -1133,6 +1133,7 @@ jobs:
               private FrameLayout overlay;
               private SkiIconView playIcon;
               private TextView seekFlash;
+              private long lastBack = 0;
               private SeekBar seek;
               private TextView posText, durText, clockText;
               private ProgressBar spinner;
@@ -1801,7 +1802,14 @@ jobs:
                       boolean shown = overlay.getVisibility() == View.VISIBLE;
                       if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE) {
                           // Back always leaves the player (position is saved in finish()).
-                          if (e.getRepeatCount() == 0 && !isFinishing()) finish();
+                          if (e.getRepeatCount() == 0 && !isFinishing()) {
+                              long now = System.currentTimeMillis();
+                              if (now - lastBack < 2500) finish();
+                              else {
+                                  lastBack = now;
+                                  android.widget.Toast.makeText(this, "Press Back again to exit", android.widget.Toast.LENGTH_SHORT).show();
+                              }
+                          }
                           return true;
                       }
                       if (k == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || k == KeyEvent.KEYCODE_SPACE) {
@@ -1851,7 +1859,12 @@ jobs:
 
               @Override
               public void onBackPressed() {
-                  if (!isFinishing()) finish();
+                  long now = System.currentTimeMillis();
+                  if (now - lastBack < 2500) { if (!isFinishing()) finish(); }
+                  else {
+                      lastBack = now;
+                      android.widget.Toast.makeText(this, "Press Back again to exit", android.widget.Toast.LENGTH_SHORT).show();
+                  }
               }
 
               @Override
