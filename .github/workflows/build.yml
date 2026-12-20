@@ -2066,7 +2066,13 @@ jobs:
                   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                   web = new WebView(this);
                   web.setBackgroundColor(Color.BLACK);
-                  web.setLayoutParams(new ViewGroup.LayoutParams(-1, -1));
+                  final float sc = Math.max(0.4f, Math.min(1f, getIntent().getFloatExtra("scale", 0.75f)));
+                  android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+                  android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+                  root.setBackgroundColor(Color.BLACK);
+                  // lay the page out larger than the screen, then shrink it to fit
+                  web.setLayoutParams(new android.widget.FrameLayout.LayoutParams(Math.round(dm.widthPixels / sc), Math.round(dm.heightPixels / sc)));
+                  web.setPivotX(0f); web.setPivotY(0f); web.setScaleX(sc); web.setScaleY(sc);
                   WebSettings st = web.getSettings();
                   st.setJavaScriptEnabled(true);
                   st.setDomStorageEnabled(true);
@@ -2080,7 +2086,8 @@ jobs:
                   web.setWebChromeClient(new WebChromeClient());
                   web.setFocusable(true);
                   web.setFocusableInTouchMode(true);
-                  setContentView(web);
+                  root.addView(web);
+                  setContentView(root);
                   String u = getIntent().getStringExtra("url");
                   web.loadUrl(u == null ? "https://www.youtube.com/tv" : u);
                   web.requestFocus();
@@ -2123,6 +2130,7 @@ jobs:
                   Intent i = new Intent(getContext(), SkiYtActivity.class);
                   String u = call.getString("url");
                   if (u != null) i.putExtra("url", u);
+                  if (call.getFloat("scale") != null) i.putExtra("scale", call.getFloat("scale"));
                   getActivity().startActivity(i);
                   call.resolve();
               }
