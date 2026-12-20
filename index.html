@@ -397,6 +397,9 @@ body.tv .card{flex:0 0 calc(190px*var(--pz,1)*var(--rz,1.25))}body.tv .poster{he
 .schd{margin:16px 0 6px;font-size:15px;color:var(--mute,#9fb0c0);font-family:inherit}
 .schr{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:6px 0;padding:12px 14px;border-radius:14px;border:0;background:var(--panel);color:var(--snow);font:inherit}
 .schr .sct{flex:0 0 92px;font-size:16px;color:var(--blue)}.schr .scn{flex:1;font-size:16px}.schlive{background:#e23d45;color:#fff;border-radius:6px;padding:2px 8px;font-size:13px}
+.epmk{display:none}
+body.tv .epmk{display:block;position:absolute;right:8px;bottom:8px;z-index:3;border:0;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;background:rgba(0,0,0,.65);color:#fff}
+body.tv .epmk:focus{background:#fff;color:#000}
 </style>
 </head>
 <body>
@@ -941,7 +944,7 @@ return'<h2>Episodes</h2><p class="meta">No episode list found. Enter the episode
 const ss=[...new Set(l.map(x=>x.season))].sort((a,b)=>a-b),vs=ss.includes(EP.vs)?EP.vs:(ss.includes(EP.s)?EP.s:ss[0]);
 return'<div class="spill">'+ss.map(n=>'<button data-sv="'+n+'" class="'+(n===vs?"on":"")+'">Season '+n+'</button>').join("")+'</div><select class="seasel" id="sv" aria-label="Season">'+ss.map(n=>'<option value="'+n+'"'+(n===vs?" selected":"")+'>Season '+n+'</option>').join("")+'</select><div class="eps">'
 +l.filter(x=>x.season===vs).map(x=>{const k=m.id+"|"+x.season+"|"+x.episode,w=S.eps[k],ref=x.season+":"+x.episode;
-return'<div class="ep" tabindex="0" role="button" data-ep="'+ref+'"><div class="epth"'+(x.thumbnail?' style="background-image:url('+esc(x.thumbnail)+')"':"")+'><b>'+x.episode+'</b><button class="epck'+(w?" on":"")+'" data-epw="'+ref+'" aria-label="Toggle watched">'+CK+'</button></div><div class="epti"><b>'+esc(x.title||x.name||"Episode "+x.episode)+'</b><small>'+esc(fmtDate(x.released||x.firstAired))+(S.pos[k]&&S.pos[k].d>0?" \u00b7 "+fmtLeft(S.pos[k].d-S.pos[k].t)+" left":w?" \u00b7 Watched":"")+(NEWEP[m.id]&&NEWEP[m.id].s===x.season&&NEWEP[m.id].e===x.episode?" \u00b7 NEW":"")+'</small></div>'+(S.pos[k]&&S.pos[k].d>0?'<i class="epb"><u style="width:'+Math.min(100,Math.round(S.pos[k].t/S.pos[k].d*100))+'%"></u></i>':"")+'<p class="epov">'+esc(x.overview||x.description||"")+'</p></div>'}).join("")+'</div>'}
+return'<div class="ep" tabindex="0" role="button" data-ep="'+ref+'"><div class="epth"'+(x.thumbnail?' style="background-image:url('+esc(x.thumbnail)+')"':"")+'><b>'+x.episode+'</b><button class="epck'+(w?" on":"")+'" data-epw="'+ref+'" aria-label="Toggle watched">'+CK+'</button><button class="epmk" data-epw="'+ref+'">'+(w?'Mark unwatched':'Mark watched')+'</button></div><div class="epti"><b>'+esc(x.title||x.name||"Episode "+x.episode)+'</b><small>'+esc(fmtDate(x.released||x.firstAired))+(S.pos[k]&&S.pos[k].d>0?" \u00b7 "+fmtLeft(S.pos[k].d-S.pos[k].t)+" left":w?" \u00b7 Watched":"")+(NEWEP[m.id]&&NEWEP[m.id].s===x.season&&NEWEP[m.id].e===x.episode?" \u00b7 NEW":"")+'</small></div>'+(S.pos[k]&&S.pos[k].d>0?'<i class="epb"><u style="width:'+Math.min(100,Math.round(S.pos[k].t/S.pos[k].d*100))+'%"></u></i>':"")+'<p class="epov">'+esc(x.overview||x.description||"")+'</p></div>'}).join("")+'</div>'}
 let SL={k:"",p:null};
 function loadStreams(){const k=view+"|"+EP.s+"|"+EP.e;if(SL.p&&SL.k===k)return SL.p;SL.k=k;const p=_loadStreams();SL.p=p;p.finally(()=>{if(SL.p===p)SL.p=null});return p}
 const EPF={};
@@ -1125,7 +1128,7 @@ if(view===null&&S.tab==="home")loadRows();else if(view===null&&S.tab==="sports")
 
 function queue(a){if(S.simkl.on){S.queue.push(a);clearTimeout(queue.t);queue.t=setTimeout(()=>pushQ().catch(()=>{}),1500)}}
 document.addEventListener("click",e=>{
-const er=e.target.closest(".ep");if(er&&!e.target.closest(".epck")&&er.dataset.ep){const p=er.dataset.ep.split(":");playEp(+p[0],+p[1]);return}
+const er=e.target.closest(".ep");if(er&&!e.target.closest(".epck,.epmk")&&er.dataset.ep){const p=er.dataset.ep.split(":");playEp(+p[0],+p[1]);return}
 const el=e.target.closest("button");if(!el)return;const d=el.dataset;
 if(d.exp!==undefined){el.classList.toggle("open");return}
 if(d.rec!==undefined){const t=tm(view),r=t&&t.rec&&t.rec[+d.rec];if(r){const i=adopt(r);STR=[];view=i;render();(document.getElementById("scr")||window).scrollTo(0,0);loadTmdb(i)}return}
