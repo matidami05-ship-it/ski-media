@@ -1297,6 +1297,7 @@ const row=el.closest(".row,.crow,.sp,.eps,.cast,.spill");if(row&&row.scrollWidth
 const LF={sig:null,x:null,y:null};let LK=0;
 document.addEventListener("focusin",e=>{const t=e.target;if(!t||t===document.body||t.closest("nav")||!t.getBoundingClientRect)return;const r=t.getBoundingClientRect();LF.x=r.left+r.width/2;LF.y=r.top+r.height/2;LF.sig=focusSig()},true);
 function go(dx,dy){const a=document.activeElement,list=cands();if(!list.length)return false;
+if(a&&a.closest&&a.closest("nav")){if(dx<0)return true;if(dx===0){const nb=[...document.querySelectorAll("nav button")],q=nb.indexOf(a);if(q>-1){nb[Math.max(0,Math.min(nb.length-1,q+dy))].focus({preventScroll:true});return true}}}
 if(!a||a===document.body||!list.includes(a)){let f=null;if(LF.sig){try{f=document.querySelector(LF.sig)}catch(e){}if(f&&!list.includes(f))f=null}
 if(!f&&LF.x!=null){let bd=1e12;for(const e of list){if(e.closest("nav"))continue;const q=e.getBoundingClientRect(),d=Math.hypot(q.left+q.width/2-LF.x,q.top+q.height/2-LF.y);if(d<bd){bd=d;f=e}}}
 if(!f)f=list.find(e=>e.closest("nav"))||list[0];f.focus({preventScroll:true});ensureVisible(f);return true}
