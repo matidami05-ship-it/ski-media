@@ -746,7 +746,7 @@ loadStreams()}
 async function _loadStreams(){if(!$("#streams"))return;STR=[];const i=view;if(!/^tt\d+$/.test(CAT[i].aid||CAT[i].id)&&!isLive(CAT[i])){$("#streams").innerHTML='<p class="meta" style="padding:12px 0">Looking up this title...</p>';await ensureImdb(i);if(view!==i||!$("#streams"))return}const m=CAT[i],tv=isTv(m),id=m.aid||m.id;
 if(tv&&!/^tt\d+$/.test(id)){$("#streams").innerHTML='<p class="meta" style="padding:12px 0">Looking up this series...</p>';return}
 const sid=tv?`${id}:${EP.s}:${EP.e}`:id;$("#streams").innerHTML='<p class="meta" style="padding:12px 0">Loading sources...</p>';
-const s=await Ski.streams(S.addons,tv?"series":(m.type||"movie"),sid);const el=$("#streams");
+const _sa=pf("srcaddon","");const _pick=_sa?S.addons.filter(x=>x.url===_sa):[];const s=await Ski.streams(_pick.length?_pick:S.addons,tv?"series":(m.type||"movie"),sid);const el=$("#streams");
 if(view!==i||!el||(tv&&sid!==`${id}:${EP.s}:${EP.e}`))return;STR=s.slice().sort((a,b)=>scoreStream(b)-scoreStream(a)).slice(0,40);
 el.innerHTML=STR.length?STR.map((x,n)=>{const k=/^https?:/i.test(x.url||"")?"Direct":(x.infoHash||/btih:/i.test(x.url||""))?"Debrid":"Unsupported";
 return `<div class="src"><div><b>${esc(String(x.name||x.addon).replace(/\n/g," "))}</b>${n===0&&scoreStream(x)>-900?' <span class="chip cached">Best match</span>':''}<small>${esc(String(x.title||x.description||"").split("\n")[0])}</small></div><span class="chip ${k==="Direct"?"direct":k==="Debrid"?"cached":"lock"}">${k}</span><button class="btn alt" style="margin:0;padding:8px 12px" data-rs="${n}">Play</button></div>`}).join(""):'<p class="meta" style="padding:12px 0">No sources found from your addons for this title.</p>'}
@@ -1045,7 +1045,7 @@ return `<h2>Settings</h2>${setHead()}${SC("look",lookPanels())}${SC("playback",p
 <button class="btn" data-link="tmdb">${S.tmdb.on?'Update':'Link TMDB'}</button> ${S.tmdb.on?'<button class="btn alt" data-unlink="tmdb">Unlink</button>':''}</div>`}
 <div class="panel"><h3>Addons</h3><p>Paste the manifest URL of an addon you want to install. Ski Media uses the Stremio addon format.</p>
 <input id="ad" placeholder="https://example.com/manifest.json" inputmode="url">
-<button class="btn" data-addon>Install addon</button>
+<button class="btn" data-addon>Install addon</button>${S.addons.length?`<div style="margin-top:16px;border-top:1px solid var(--line,#ffffff22);padding-top:12px"><h3 style="margin:0 0 4px">Source addon</h3><p>Pick one addon to get sources from every time, or use all of them.</p>${psel("srcaddon","Get sources from",[["","All addons"]].concat(S.addons.filter(x=>(x.res||[]).includes("stream")).map(x=>[esc(x.url),esc(x.name||x.url)])),"")}</div>`:""}
 ${S.addons.map((a,n)=>`<div class="src"><div><b>${esc(a.name||a)}</b><small>${esc((()=>{try{return new URL(a.url).host}catch(e){return""}})())}</small></div><button class="btn alt" style="margin:0;padding:8px 12px;flex:none" data-rm="${n}">Remove</button></div>`).join("")}</div>
 <div class="panel"><h3>IPTV</h3><p>Add a live TV playlist: an M3U link, or an Xtream Codes login from your provider.</p>
 <select id="itype"><option value="m3u">M3U playlist URL</option><option value="xt">Xtream Codes login</option></select>
