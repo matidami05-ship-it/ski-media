@@ -1533,7 +1533,7 @@ render();
 function end(){if(done)return;done=1;b.classList.add("out");setTimeout(()=>b.remove(),600)}
 const rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 setTimeout(end,rm?700:(function(){try{return S.pf&&S.pf.noboot?400:2700}catch(e){return 2700}})());b.addEventListener("click",end)})();
-document.addEventListener("click",e=>{const b=e.target.closest('nav button[data-tab="yt"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();try{const C=window.Capacitor,P=(C.Plugins&&C.Plugins.SkiWeb)||C.registerPlugin("SkiWeb");P.open({url:isTvMode()?"https://www.youtube.com/tv":"https://m.youtube.com/",scale:(+pf("ytscale","75"))/100})}catch(_){}},true);
+document.addEventListener("click",e=>{const b=e.target.closest('nav button[data-tab="yt"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();try{const C=window.Capacitor,P=(C.Plugins&&C.Plugins.SkiWeb)||C.registerPlugin("SkiWeb");P.open({url:isTvMode()?"https://www.youtube.com/tv?hl=en&gl=US":"https://m.youtube.com/",scale:(+pf("ytscale","75"))/100})}catch(_){}},true);
 </script>
 </body>
 </html>
