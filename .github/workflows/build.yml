@@ -1605,6 +1605,7 @@ jobs:
 
               private void showControls() {
                   overlay.setVisibility(View.VISIBLE);
+                  if (getCurrentFocus() == null && playIcon != null) playIcon.requestFocus();
                   scheduleHide();
               }
 
@@ -1842,6 +1843,10 @@ jobs:
                       } else {
                           scheduleHide();
                           View cf = getCurrentFocus();
+                          if (cf == null && (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN || k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER)) {
+                              playIcon.requestFocus();
+                              return true;
+                          }
                           if ((k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) && (cf == null || cf instanceof SkiIconView || cf instanceof SeekBar)) {
                               long mult = 1 + Math.min(e.getRepeatCount() / 3, 5);
                               seekBy(k == KeyEvent.KEYCODE_DPAD_LEFT ? -10000L * mult : 30000L * mult);
