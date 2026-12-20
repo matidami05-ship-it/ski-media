@@ -2038,6 +2038,97 @@ jobs:
           public class SkiFileProvider extends FileProvider {
           }
           JAVA
+          cat > $JAVA_DIR/SkiYtActivity.java <<'JAVA'
+          package com.skimedia.app;
+
+          import android.app.Activity;
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.os.SystemClock;
+          import android.view.KeyEvent;
+          import android.view.View;
+          import android.view.ViewGroup;
+          import android.view.WindowManager;
+          import android.webkit.CookieManager;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+
+          public class SkiYtActivity extends Activity {
+              private WebView web;
+              private long lastBack = 0;
+              private static final String UA = "Mozilla/5.0 (Linux armv7l) Cobalt/22.lts.3.314052-gold (unlike Gecko) v8/8.8.278.8-jit gles Starboard/13, Unknown_ATV_2019_Unknown/1.0 (Unknown, Unknown, Wired)";
+
+              @Override
+              protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  web = new WebView(this);
+                  web.setBackgroundColor(Color.BLACK);
+                  web.setLayoutParams(new ViewGroup.LayoutParams(-1, -1));
+                  WebSettings st = web.getSettings();
+                  st.setJavaScriptEnabled(true);
+                  st.setDomStorageEnabled(true);
+                  st.setMediaPlaybackRequiresUserGesture(false);
+                  st.setUserAgentString(UA);
+                  st.setLoadWithOverviewMode(true);
+                  CookieManager cm = CookieManager.getInstance();
+                  cm.setAcceptCookie(true);
+                  cm.setAcceptThirdPartyCookies(web, true);
+                  web.setWebViewClient(new WebViewClient());
+                  web.setWebChromeClient(new WebChromeClient());
+                  web.setFocusable(true);
+                  web.setFocusableInTouchMode(true);
+                  setContentView(web);
+                  String u = getIntent().getStringExtra("url");
+                  web.loadUrl(u == null ? "https://www.youtube.com/tv" : u);
+                  web.requestFocus();
+              }
+
+              @Override
+              public boolean dispatchKeyEvent(KeyEvent e) {
+                  int k = e.getKeyCode();
+                  if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE) {
+                      if (e.getAction() == KeyEvent.ACTION_UP) {
+                          long now = SystemClock.uptimeMillis();
+                          if (now - lastBack < 700) { finish(); return true; }
+                          lastBack = now;
+                          // first press: act as YouTube's Back (Escape); press twice quickly to leave
+                          web.evaluateJavascript("(function(){var o={key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true};var t=document.activeElement||document.body;t.dispatchEvent(new KeyboardEvent('keydown',o));t.dispatchEvent(new KeyboardEvent('keyup',o));})()", null);
+                      }
+                      return true;
+                  }
+                  return super.dispatchKeyEvent(e);
+              }
+
+              @Override protected void onPause() { super.onPause(); CookieManager.getInstance().flush(); }
+              @Override protected void onDestroy() { if (web != null) { web.destroy(); } super.onDestroy(); }
+          }
+          JAVA
+
+          cat > $JAVA_DIR/SkiWebPlugin.java <<'JAVA'
+          package com.skimedia.app;
+
+          import android.content.Intent;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          @CapacitorPlugin(name = "SkiWeb")
+          public class SkiWebPlugin extends Plugin {
+              @PluginMethod
+              public void open(PluginCall call) {
+                  Intent i = new Intent(getContext(), SkiYtActivity.class);
+                  String u = call.getString("url");
+                  if (u != null) i.putExtra("url", u);
+                  getActivity().startActivity(i);
+                  call.resolve();
+              }
+          }
+          JAVA
+
           cat > $JAVA_DIR/SkiUpdatePlugin.java <<'JAVA'
           package com.skimedia.app;
           
@@ -2394,6 +2485,7 @@ jobs:
                   registerPlugin(SkiPlayerPlugin.class);
                   registerPlugin(SkiVoicePlugin.class);
           registerPlugin(SkiUpdatePlugin.class);
+                  registerPlugin(SkiWebPlugin.class);
                   super.onCreate(savedInstanceState);
                   Handler fh = new Handler(Looper.getMainLooper());
                   int[] fd = {300, 1200, 3000};
@@ -2447,6 +2539,11 @@ jobs:
           open("android/app/src/main/res/xml/ski_update_paths.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<paths>\n    <cache-path name="up" path="." />\n</paths>\n')
           if "SkiPlayerActivity" not in m:
               act = '    <activity android:name=".SkiPlayerActivity" android:exported="false" android:theme="@style/SkiPlayerTheme" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode|density" />\n    </application>'
+              m = m.replace("</application>", act, 1)
+              open(p, "w", encoding="utf-8").write(m)
+          m = open(p, encoding="utf-8").read()
+          if "SkiYtActivity" not in m:
+              act = '    <activity android:name=".SkiYtActivity" android:exported="false" android:theme="@style/SkiPlayerTheme" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode|density" />\n    </application>'
               m = m.replace("</application>", act, 1)
               open(p, "w", encoding="utf-8").write(m)
           # 3) theme for the player screen
