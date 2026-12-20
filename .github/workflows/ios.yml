@@ -66,8 +66,8 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" "$PL" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string stremio" "$PL" 2>/dev/null || true
           # Native player (VLC) so MKV and debrid streams play
-          cp ci/ios/SkiPlayerPlugin.swift ci/ios/MainViewController.swift ci/ios/SceneDelegate.swift ios/App/App/
-          ruby -e 'require "xcodeproj"; p=Xcodeproj::Project.open("ios/App/App.xcodeproj"); t=p.targets.find{|x|x.name=="App"}; g=p.main_group["App"]; %w[SkiPlayerPlugin.swift MainViewController.swift SceneDelegate.swift].each{|f| t.add_file_references([g.new_file(f)])}; p.save'
+          cp ci/ios/SkiPlayerPlugin.swift ci/ios/SkiWebPlugin.swift ci/ios/MainViewController.swift ci/ios/SceneDelegate.swift ios/App/App/
+          ruby -e 'require "xcodeproj"; p=Xcodeproj::Project.open("ios/App/App.xcodeproj"); t=p.targets.find{|x|x.name=="App"}; g=p.main_group["App"]; %w[SkiPlayerPlugin.swift SkiWebPlugin.swift MainViewController.swift SceneDelegate.swift].each{|f| t.add_file_references([g.new_file(f)])}; p.save'
           # iOS 27 SDK requires the UIScene lifecycle
           /usr/libexec/PlistBuddy -c "Delete :UIMainStoryboardFile" "$PL" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Delete :UIApplicationSceneManifest" "$PL" 2>/dev/null || true
