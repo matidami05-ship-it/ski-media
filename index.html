@@ -586,8 +586,8 @@ const v=pv.querySelector("video"),ui=pv.querySelector(".ui"),q=x=>pv.querySelect
 let mode="orig",hls=null,chk=0,hide=0,mt=0,si=0,last=0;const SPD=[1,1.25,1.5,2,.75];
 function msg(t){const e=q(".msg");e.textContent=t;e.hidden=false;clearTimeout(mt);mt=setTimeout(()=>{e.hidden=true},3200)}
 function kick(){ui.classList.remove("hide");clearTimeout(hide);hide=setTimeout(()=>{if(!v.paused&&!pv.querySelector(".sheet"))ui.classList.add("hide")},3800)}
-function tick(){const n=new Date(),f={hour:"numeric",minute:"2-digit"};q(".ck").textContent=n.toLocaleTimeString([],f);
-q(".en").textContent=v.duration&&isFinite(v.duration)?"Ends at "+new Date(n.getTime()+(v.duration-v.currentTime)/v.playbackRate*1000).toLocaleTimeString([],f):""}
+function tick(){const n=new Date(),f={hour:"numeric",minute:"2-digit"};q(".ck").textContent=n.toLocaleTimeString("en-US",f);
+q(".en").textContent=v.duration&&isFinite(v.duration)?"Ends at "+new Date(n.getTime()+(v.duration-v.currentTime)/v.playbackRate*1000).toLocaleTimeString("en-US",f):""}
 const clock=setInterval(tick,1000);tick();
 function load(md,at){if(hls){hls.destroy();hls=null}mode=md;const u=md==="tc"?src.tc:src.orig;
 if(/\.m3u8/i.test(u)&&window.Hls&&Hls.isSupported()&&!v.canPlayType("application/vnd.apple.mpegurl")){hls=new Hls();hls.loadSource(u);hls.attachMedia(v)}else v.src=u;
@@ -818,12 +818,12 @@ let h=0,mi=0,utc=false;if(tm){h=+tm[1];mi=+tm[2];if(tm[3]){const pm=/pm/i.test(t
 if(y==null){const n=new Date();y=utc?n.getUTCFullYear():n.getFullYear();mo=utc?n.getUTCMonth():n.getMonth();da=utc?n.getUTCDate():n.getDate()}
 const d=utc?new Date(Date.UTC(y,mo,da,h,mi)):new Date(y,mo,da,h,mi);return isNaN(d)?null:d}
 function dayLbl(d){const n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()),b=new Date(d.getFullYear(),d.getMonth(),d.getDate()),k=Math.round((b-a)/864e5);
-return k===0?"Today":k===1?"Tomorrow":d.toLocaleDateString([],{weekday:"long",month:"short",day:"numeric"})}
+return k===0?"Today":k===1?"Tomorrow":d.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"})}
 function schedHtml(ev){const now=Date.now(),rows=ev.map(e=>({e,d:evWhen(e.m)})).filter(r=>!r.d||r.d.getTime()>now-3*36e5);
 const dated=rows.filter(r=>r.d).sort((a,b)=>a.d-b.d),und=rows.filter(r=>!r.d);let out='<h2>My teams schedule</h2>',last="";
 dated.forEach(r=>{const l=dayLbl(r.d);if(l!==last){out+='<h3 class="schd">'+esc(l)+'</h3>';last=l}
 const live=r.d.getTime()<=now,i=adoptM(r.e.m,r.e.type);
-out+='<button class="schr" data-open="'+i+'"><b class="sct">'+(live?'<span class="schlive">LIVE</span>':esc(r.d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})))+'</b><span class="scn">'+esc(String(r.e.m.name||"").replace(/^[^:]{2,20}:\s+/,""))+'</span></button>'});
+out+='<button class="schr" data-open="'+i+'"><b class="sct">'+(live?'<span class="schlive">LIVE</span>':esc(r.d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})))+'</b><span class="scn">'+esc(String(r.e.m.name||"").replace(/^[^:]{2,20}:\s+/,""))+'</span></button>'});
 if(und.length){out+='<h3 class="schd">Time not listed</h3>';und.forEach(r=>{const i=adoptM(r.e.m,r.e.type);out+='<button class="schr" data-open="'+i+'"><b class="sct">\u2014</b><span class="scn">'+esc(String(r.e.m.name||"").replace(/^[^:]{2,20}:\s+/,""))+'</span></button>'})}
 return out}
 function paintTeams(){const el=$("#steams");if(!el)return;
