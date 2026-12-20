@@ -1214,6 +1214,7 @@ jobs:
                   SkiIconView v = new SkiIconView(this, type);
                   v.setLayoutParams(new LinearLayout.LayoutParams(dp(size), dp(size)));
                   v.setFocusable(true);
+                  v.setFocusableInTouchMode(true);
                   v.setClickable(true);
                   v.setOnClickListener(l);
                   v.setOnFocusChangeListener((x, f) -> {
@@ -1603,9 +1604,19 @@ jobs:
                   durText.setText(d > 0 ? fmt(d) : "0:00");
               }
 
+              private boolean inOverlay(View v) {
+                  while (v != null) {
+                      if (v == overlay) return true;
+                      android.view.ViewParent p = v.getParent();
+                      v = (p instanceof View) ? (View) p : null;
+                  }
+                  return false;
+              }
+
               private void showControls() {
                   overlay.setVisibility(View.VISIBLE);
-                  if (getCurrentFocus() == null && playIcon != null) playIcon.requestFocus();
+                  View f0 = getCurrentFocus();
+                  if ((f0 == null || !inOverlay(f0) || !f0.isShown()) && playIcon != null) playIcon.requestFocus();
                   scheduleHide();
               }
 
@@ -1843,6 +1854,7 @@ jobs:
                       } else {
                           scheduleHide();
                           View cf = getCurrentFocus();
+                          if (cf != null && (!inOverlay(cf) || !cf.isShown())) { playIcon.requestFocus(); cf = null; }
                           if (cf == null && (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN || k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER)) {
                               playIcon.requestFocus();
                               return true;
