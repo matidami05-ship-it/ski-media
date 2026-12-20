@@ -1878,8 +1878,26 @@ jobs:
                   }
               }
 
+              private void saveLast() {
+                  try {
+                      if (player == null) return;
+                      String mid = getIntent().getStringExtra("mid");
+                      if (mid == null || mid.isEmpty()) return;
+                      long d = player.getDuration();
+                      if (d <= 0 || d == C.TIME_UNSET) return;
+                      getSharedPreferences("ski_last", 0).edit()
+                          .putString("mid", mid)
+                          .putInt("s", curS).putInt("e", curE)
+                          .putLong("position", player.getCurrentPosition())
+                          .putLong("duration", d)
+                          .putBoolean("ended", ended)
+                          .putLong("ts", System.currentTimeMillis()).apply();
+                  } catch (Exception ex) { }
+              }
+
               @Override
               public void finish() {
+                  saveLast();
                   Intent r = new Intent();
                   if (player != null) {
                       r.putExtra("position", player.getCurrentPosition());
@@ -1897,6 +1915,7 @@ jobs:
               @Override
               protected void onStop() {
                   super.onStop();
+                  saveLast();
                   if (player != null) player.pause();
               }
 
@@ -1939,6 +1958,7 @@ jobs:
                   Double pos = call.getDouble("pos", 0.0);
                   intent.putExtra("pos", pos == null ? 0L : (long) pos.doubleValue());
                   intent.putExtra("sub", call.getString("sub", ""));
+                  intent.putExtra("mid", call.getString("mid", ""));
           JSArray pgA = call.getArray("pg");
           if (pgA != null) intent.putExtra("pg", pgA.toString());
           String langS = call.getString("lang", "");
@@ -1956,6 +1976,20 @@ jobs:
                   JSArray subs = call.getArray("subs");
                   if (subs != null) intent.putExtra("subs", subs.toString());
                   startActivityForResult(call, intent, "playResult");
+              }
+
+              @PluginMethod
+              public void lastResult(PluginCall call) {
+                  android.content.SharedPreferences sp = getContext().getSharedPreferences("ski_last", 0);
+                  JSObject o = new JSObject();
+                  o.put("mid", sp.getString("mid", ""));
+                  o.put("s", sp.getInt("s", 0));
+                  o.put("e", sp.getInt("e", 0));
+                  o.put("position", sp.getLong("position", 0L));
+                  o.put("duration", sp.getLong("duration", 0L));
+                  o.put("ended", sp.getBoolean("ended", false));
+                  o.put("ts", sp.getLong("ts", 0L));
+                  call.resolve(o);
               }
 
               @ActivityCallback

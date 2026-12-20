@@ -620,6 +620,8 @@ else if(c.contains("bz")){if(document.fullscreenElement){document.exitFullscreen
 else if(pv.requestFullscreen){pv.requestFullscreen().then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(x){}}).catch(()=>msg("Rotate your phone to landscape"))}else msg("Rotate your phone to landscape")}});
 load("orig",getPos(posKey(m,cur.s,cur.e)));kick();scrobbleVideo(v,m)}
 let LAST={url:"",title:"",vi:-1};
+function syncLast(){try{const P=skiP();if(!P||typeof P.lastResult!=="function")return;P.lastResult().then(r=>{if(!r||!r.mid||!r.ts||r.ts<=(S.lastSync||0)||!(r.duration>0))return;const vi=CAT.findIndex(m=>m.id===r.mid);if(vi<0)return;S.lastSync=r.ts;savePos(vi,r.s,r.e,r.position/1000,r.duration/1000,r.ended);if(view===null||view===vi)render()}).catch(()=>{})}catch(e){}}
+setTimeout(syncLast,3500);setTimeout(syncLast,9000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(syncLast,600)});
 function skiP(){const C=window.Capacitor;const P=C&&C.Plugins&&C.Plugins.SkiPlayer;return P&&typeof P.play==="function"?P:null}
 function isIOS(){const C=window.Capacitor;return !!(C&&C.getPlatform&&C.getPlatform()==="ios")}
 function useSki(){return Ski.native()&&!!skiP()&&(S.player==="ski"||(isIOS()&&S.player!=="app"))}
@@ -629,7 +631,7 @@ function fmtT(t){t=Math.max(0,Math.floor(t||0));const h=Math.floor(t/3600),m=Mat
 function posKey(m,s,e){return isTv(m)?m.id+"|"+s+"|"+e:m.id+"|0|0"}
 function getPos(k){const p=S.pos[k];return p&&p.t>10?p.t:0}
 function savePos(vi,s,e,t,d,ended){const m=CAT[vi];if(!m)return;const k=posKey(m,s,e),tv=isTv(m);
-if(ended||(d>0&&t/d>=.93)){delete S.pos[k];delete S.progress[vi];if(tv){S.eps[k]=1;const nx=nextEp(vi,{s,e});if(nx)S.last[m.id]={s:nx.s,e:nx.e}}else S.watched[m.id]=1}
+if(ended||(d>0&&t/d>=.9)){delete S.pos[k];delete S.progress[vi];if(tv){S.eps[k]=1;const nx=nextEp(vi,{s,e});if(nx)S.last[m.id]={s:nx.s,e:nx.e}}else S.watched[m.id]=1}
 else if(t>5){S.pos[k]={t:Math.floor(t),d:Math.floor(d||0),ts:Date.now(),id:m.id,s,e};if(d>0)S.progress[vi]=Math.min(.98,t/d);if(tv)S.last[m.id]={s,e}}
 save()}
 function contList(){const best={};Object.keys(S.pos).forEach(k=>{const p=S.pos[k];if(!p||!p.id||p.t<=10)return;if(!best[p.id]||p.ts>best[p.id].ts)best[p.id]=p});
@@ -637,7 +639,7 @@ const out=Object.values(best).sort((a,b)=>b.ts-a.ts).map(p=>{const i=CAT.findInd
 Object.keys(S.last||{}).forEach(id=>{const i=CAT.findIndex(m=>m.id===id);if(i<0||out.includes(i)||!isTv(CAT[i]))return;if(Object.keys(S.eps).some(k=>k.indexOf(id+"|")===0))out.push(i)});
 return out}
 async function playAny(url,title,key,live){const pos=(!live&&key&&getPos(key))?getPos(key)*1000:0;
-const done=res=>{if(!res)return;if(res.error)return;if(!live&&key&&res.duration>0){const t=res.position/1000,d=res.duration/1000;if(res.ended||t/d>=.93)delete S.pos[key];else if(t>5)S.pos[key]={t,d,ts:Date.now(),title};save()}};
+const done=res=>{if(!res)return;if(res.error)return;if(!live&&key&&res.duration>0){const t=res.position/1000,d=res.duration/1000;if(res.ended||t/d>=.9)delete S.pos[key];else if(t>5)S.pos[key]={t,d,ts:Date.now(),title};save()}};
 if(useSki()){try{const res=await skiP().play({url,title,pos});if(res&&res.error){toast("Ski Player couldn't play this ("+String(res.error).replace(/^ERROR_CODE_/,"").toLowerCase().replace(/_/g," ")+").")}else{done(res);return}}catch(e){toast("Ski Player isn't available. Trying VLC.")}}
 if(useVlc()){try{const pr=openVlc(url,title,pos).then(done);await Promise.race([pr,new Promise(r=>setTimeout(r,700))]);pr.catch(()=>{});return}catch(e){toast("VLC isn't available. Using the web player.")}}
 tvOverlay({n:title,url})}
@@ -677,7 +679,7 @@ if(useSki()){let subs=[];try{subs=await Promise.race([fetchSubs(vi,cur),new Prom
 if(view!==vi&&view!==null){}
 try{if(view===vi&&p)p.textContent="Starting the player...";let pgl=[];if(!pos){try{pgl=await Promise.race([pgGet(m.aid||m.id),new Promise(x=>setTimeout(()=>x([]),2500))])}catch(e){}}
 const si=streamInfo(r.s),nx=tv?nextEp(vi,cur):null,bd=[si.q,si.size,String(r.prov||"").toLowerCase()].filter(Boolean);
-const res=await skiP().play({lang:CURLANG==='pl'?'pl':'',url:r.url,title:m.t,sub:epLine(vi,cur),badges:bd,next:!!nx,ask:(window.__binge||0)>=3,pg:pgl.map(x=>({n:x.n,l:x.l})),s:cur.s,e:cur.e,episodes:tv?epList(vi).slice(0,400).map(x=>({s:x.season,e:x.episode,t:x.title||x.name||""})):[],pos:pos*1000,subs:subs.slice(0,10).map(x=>({url:x.url,lang:x.lang}))});
+const res=await skiP().play({mid:m.id,lang:CURLANG==='pl'?'pl':'',url:r.url,title:m.t,sub:epLine(vi,cur),badges:bd,next:!!nx,ask:(window.__binge||0)>=3,pg:pgl.map(x=>({n:x.n,l:x.l})),s:cur.s,e:cur.e,episodes:tv?epList(vi).slice(0,400).map(x=>({s:x.season,e:x.episode,t:x.title||x.name||""})):[],pos:pos*1000,subs:subs.slice(0,10).map(x=>({url:x.url,lang:x.lang}))});
 if(res&&res.next&&nx){onRes(res);if(res.ended){window.__binge=res.asked?0:(window.__binge||0)+1}else window.__binge=0;playEpisode(vi,nx.s,nx.e);return}
 if(res&&res.ep){const q=res.ep.split(":");onRes(res);playEpisode(vi,+q[0],+q[1]);return}
 if(res&&res.error){toast("Ski Player couldn't play this ("+String(res.error).replace(/^ERROR_CODE_/,"").toLowerCase().replace(/_/g," ")+"). Trying VLC.")}else{onRes(res);return}}catch(e){toast("Ski Player isn't in this build yet. Trying VLC.")}}
@@ -1017,7 +1019,7 @@ return '<div class="dthero" style="'+bg+'"><button class="dtback" data-back aria
 +'<div class="dtmeta">'+(live?'<span>Live</span>':'')+(d.year&&!live?'<span>'+esc(d.year)+'</span>':'')+(d.cert?'<span class="bx">'+esc(d.cert)+'</span>':'')+(d.rt?'<span>'+d.rt+'m</span>':'')+(d.rating?'<span class="bx">'+(+d.rating).toFixed(1)+'</span>':'')+'</div><div id="mdr" class="dtmeta"></div></div>'
 +'<button class="playbig" data-watch><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg><span>'+label+'</span></button>'+(S.lang2===""?"":'<button class="playbig alt" data-watch="pl" style="margin-top:10px"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg><span>'+(rp>0&&LANGBY[m.id]==='pl'?"Resume in Polish \u00b7 "+fmtT(rp):"Play in Polish")+'</span></button>')+'<div id="pl" class="pst" hidden></div>'+progHtml(i)
 +(S.addons.length?'':'<p class="meta" style="text-align:center;margin:10px 0 0">Install a Stremio addon in Settings to start playing.</p>')
-+'<div class="dtacts"><button data-save>'+BM+'<span>'+(sv?"In Watchlist":"Add to Watchlist")+'</span></button>'+(live?'':'<button data-trailer>'+CL+'<span>Play Trailer</span></button>')+(tv||live?'':'<button data-mark>'+MK+'<span>'+(done?"Mark unwatched":"Mark watched")+'</span></button>')+'</div>'
++'<div class="dtacts"><button data-save>'+BM+'<span>'+(sv?"In Watchlist":"Add to Watchlist")+'</span></button>'+(live?'':'<button data-trailer>'+CL+'<span>Play Trailer</span></button>')+(live?'':'<button data-mark>'+MK+'<span>'+(done?"Mark "+(tv?"S"+EP.s+":E"+EP.e+" ":"")+"unwatched":"Mark "+(tv?"S"+EP.s+":E"+EP.e+" ":"")+"watched")+'</span></button>')+'</div>'
 +(d.desc?'<button class="dtdesc" data-exp>'+esc(d.desc)+'</button>':'')
 +(d.cast.length&&!live?'<p class="dtstar">Starring: '+d.cast.slice(0,6).map(esc).join(", ")+'</p>':'')
 +(tv?episodesHtml(i):'')+peopleHtml(i)+pgHtml(i)+moreHtml(i)
