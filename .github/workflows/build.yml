@@ -1132,6 +1132,7 @@ jobs:
               private PlayerView playerView;
               private FrameLayout overlay;
               private SkiIconView playIcon;
+              private TextView seekFlash;
               private SeekBar seek;
               private TextView posText, durText, clockText;
               private ProgressBar spinner;
@@ -1262,6 +1263,15 @@ jobs:
                   root.addView(overlay, new FrameLayout.LayoutParams(
                       FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
                   root.setOnClickListener(v -> showControls());
+                  seekFlash = label("", 34, Color.WHITE, true);
+                  seekFlash.setBackgroundColor(0xAA000000);
+                  seekFlash.setPadding(dp(22), dp(10), dp(22), dp(10));
+                  seekFlash.setVisibility(View.GONE);
+                  FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(
+                      FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+                  fl.gravity = Gravity.CENTER_HORIZONTAL | Gravity.TOP;
+                  fl.topMargin = dp(70);
+                  root.addView(seekFlash, fl);
           rootF = root;
           try {
               String pgj = getIntent().getStringExtra("pg");
@@ -1597,13 +1607,30 @@ jobs:
                   else player.play();
               }
 
+              private final Runnable flashHide = new Runnable() {
+                  @Override
+                  public void run() { if (seekFlash != null) seekFlash.setVisibility(View.GONE); }
+              };
+
               private void seekBy(long ms) {
                   if (player == null) return;
                   long d = player.getDuration();
-                  long t = player.getCurrentPosition() + ms;
+                  long cur = player.getCurrentPosition();
+                  long t = cur + ms;
                   if (t < 0) t = 0;
-                  if (d > 0 && t > d - 1000) t = d - 1000;
+                  if (d > 0 && d != C.TIME_UNSET && t > d - 1000) t = Math.max(0, d - 1000);
+                  boolean ok = player.isCurrentMediaItemSeekable();
                   player.seekTo(t);
+                  long secs = Math.abs(t - cur) / 1000;
+                  if (seekFlash != null) {
+                      String txt = (t >= cur ? "\u25B6\u25B6  +" : "\u25C0\u25C0  -") + secs + "s";
+                      if (!ok) txt = "This stream can't be skipped";
+                      seekFlash.setText(txt);
+                      seekFlash.setVisibility(View.VISIBLE);
+                      handler.removeCallbacks(flashHide);
+                      handler.postDelayed(flashHide, 900);
+                  }
+                  updateProgress();
                   scheduleHide();
               }
 
@@ -1777,6 +1804,8 @@ jobs:
                           return true;
                       }
                       if (k == KeyEvent.KEYCODE_MEDIA_REWIND) { seekBy(-10000); return true; }
+                      if (k == KeyEvent.KEYCODE_MEDIA_STEP_BACKWARD || k == KeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD || k == KeyEvent.KEYCODE_BUTTON_L1) { seekBy(-10000); return true; }
+                      if (k == KeyEvent.KEYCODE_MEDIA_STEP_FORWARD || k == KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD || k == KeyEvent.KEYCODE_BUTTON_R1) { seekBy(30000); return true; }
                       if (k == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) { seekBy(30000); return true; }
                       if (!shown) {
                           if (k == KeyEvent.KEYCODE_DPAD_LEFT) { seekBy(-10000L * (1 + Math.min(e.getRepeatCount() / 3, 5))); showControls(); return true; }
@@ -1789,7 +1818,7 @@ jobs:
                       } else {
                           scheduleHide();
                           View cf = getCurrentFocus();
-                          if ((k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) && (cf == null || cf == playIcon)) {
+                          if ((k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) && (cf == null || cf instanceof SkiIconView || cf instanceof SeekBar)) {
                               long mult = 1 + Math.min(e.getRepeatCount() / 3, 5);
                               seekBy(k == KeyEvent.KEYCODE_DPAD_LEFT ? -10000L * mult : 30000L * mult);
                               return true;
