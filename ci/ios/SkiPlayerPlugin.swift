@@ -152,7 +152,12 @@ final class SkiPlayerVC: UIViewController, UIGestureRecognizerDelegate {
         controls.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         controls.backgroundColor = UIColor.black.withAlphaComponent(0.45)
         view.addSubview(controls)
+        let dbl = UITapGestureRecognizer(target: self, action: #selector(doubleTapped(_:)))
+        dbl.numberOfTapsRequired = 2
+        dbl.delegate = self
+        controls.addGestureRecognizer(dbl)
         let tap = UITapGestureRecognizer(target: self, action: #selector(toggleControls))
+        tap.require(toFail: dbl)
         tap.delegate = self
         controls.addGestureRecognizer(tap)
 
@@ -399,8 +404,29 @@ final class SkiPlayerVC: UIViewController, UIGestureRecognizerDelegate {
         if player.isPlaying { player.pause() } else { player.play() }
         scheduleHide()
     }
-    @objc private func back10() { player.time = VLCTime(int: max(0, player.time.intValue - 10000)); scheduleHide() }
-    @objc private func fwd10() { player.time = VLCTime(int: player.time.intValue + 10000); scheduleHide() }
+    private func seekBy(_ secs: Int32) {
+        let dur = player.media?.length.intValue ?? 0
+        if player.isSeekable || dur > 0 {
+            let cur = player.time.intValue
+            var target = cur + secs * 1000
+            if target < 0 { target = 0 }
+            if dur > 0 && target > dur - 500 { target = max(0, dur - 500) }
+            player.time = VLCTime(int: target)
+            if dur > 0 { player.position = Float(target) / Float(dur) }
+        } else if secs > 0 {
+            player.jumpForward(secs)
+        } else {
+            player.jumpBackward(-secs)
+        }
+        lastPos = player.time.intValue
+        scheduleHide()
+    }
+    @objc private func back10() { seekBy(-10) }
+    @objc private func fwd10() { seekBy(10) }
+    @objc private func doubleTapped(_ g: UITapGestureRecognizer) {
+        let x = g.location(in: view).x
+        if x < view.bounds.width / 2 { seekBy(-10) } else { seekBy(10) }
+    }
     @objc private func seekBegan() { seeking = true; lastTouch = Date() }
     @objc private func seekEnded() {
         let dur = player.media?.length.intValue ?? 0
