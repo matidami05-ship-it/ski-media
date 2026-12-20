@@ -1403,13 +1403,13 @@ e.preventDefault();e.stopImmediatePropagation();return}
 const a=document.activeElement;if(!a||!a.classList)return;
 if((e.key==="Enter"||e.keyCode===23)&&(a.classList.contains("card")||a.classList.contains("ep"))){
 e.preventDefault();e.stopImmediatePropagation();
-if(!e.repeat){a.__dn=Date.now();a.__lp=0;return}
-if(a.__dn&&!a.__lp&&Date.now()-a.__dn>=450){a.__lp=1;openM(a)}}},true);
+if(!e.repeat&&!a.__dn){a.__dn=Date.now();a.__lp=0;clearTimeout(a.__tm);a.__tm=setTimeout(()=>{if(a.__dn&&!a.__lp&&document.activeElement===a){a.__lp=1;openM(a)}},500)}}},true);
 document.addEventListener("keyup",e=>{
-if(!document.body.classList.contains("tv")||LPM)return;
+if(!document.body.classList.contains("tv"))return;
 if(e.key!=="Enter"&&e.keyCode!==23)return;
+if(LPM){const f=LPM.from;if(f){clearTimeout(f.__tm);f.__dn=0}return}
 const a=document.activeElement;if(!a||!a.__dn)return;
-const lp=a.__lp;a.__dn=0;a.__lp=0;e.preventDefault();e.stopImmediatePropagation();if(!lp)a.click()},true);
+clearTimeout(a.__tm);const lp=a.__lp;a.__dn=0;a.__lp=0;e.preventDefault();e.stopImmediatePropagation();if(!lp)a.click()},true);
 })();
 
 const IMR={};

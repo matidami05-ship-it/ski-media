@@ -1903,6 +1903,7 @@ jobs:
               @Override
               public void finish() {
                   saveLast();
+                  try { if (player != null) player.pause(); if (overlay != null) overlay.setVisibility(View.GONE); } catch (Exception ex) { }
                   Intent r = new Intent();
                   if (player != null) {
                       r.putExtra("position", player.getCurrentPosition());
