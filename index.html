@@ -649,7 +649,10 @@ save()}
 function contList(){const best={};Object.keys(S.pos).forEach(k=>{const p=S.pos[k];if(!p||!p.id||p.t<=10)return;if(!best[p.id]||p.ts>best[p.id].ts)best[p.id]=p});
 const out=Object.values(best).sort((a,b)=>b.ts-a.ts).map(p=>{const i=CAT.findIndex(m=>m.id===p.id);if(i<0)return null;if(p.d>0)S.progress[i]=Math.min(.98,p.t/p.d);return i}).filter(i=>i!==null);
 Object.keys(S.last||{}).forEach(id=>{const i=CAT.findIndex(m=>m.id===id);if(i<0||out.includes(i)||!isTv(CAT[i]))return;if(Object.keys(S.eps).some(k=>k.indexOf(id+"|")===0))out.push(i)});
-return out}
+const seen=new Set(),res=[];
+for(const i of out){const m=CAT[i],ks=[/^tt\d+$/.test(m.id)?m.id:"",/^tt\d+$/.test(m.aid||"")?m.aid:"","t:"+String(m.t||"").toLowerCase().replace(/[^a-z0-9]/g,"")].filter(Boolean);
+if(ks.some(k=>seen.has(k)))continue;ks.forEach(k=>seen.add(k));res.push(i)}
+return res}
 async function playAny(url,title,key,live){const pos=(!live&&key&&getPos(key))?getPos(key)*1000:0;
 const done=res=>{if(!res)return;if(res.error)return;if(!live&&key&&res.duration>0){const t=res.position/1000,d=res.duration/1000;if(res.ended||t/d>=.9)delete S.pos[key];else if(t>5)S.pos[key]={t,d,ts:Date.now(),title};save()}};
 if(useSki()){try{const res=await skiP().play({url,title,pos});if(res&&res.error){toast("Ski Player couldn't play this ("+String(res.error).replace(/^ERROR_CODE_/,"").toLowerCase().replace(/_/g," ")+").")}else{done(res);return}}catch(e){toast("Ski Player isn't available. Trying VLC.")}}
