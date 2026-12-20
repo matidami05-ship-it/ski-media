@@ -1824,20 +1824,47 @@ jobs:
                       int k = e.getKeyCode();
                       boolean shown = overlay.getVisibility() == View.VISIBLE;
                       if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE) {
-                      if (e.getAction() == KeyEvent.ACTION_DOWN) {
-                          // hold Back to leave straight away
-                          if (e.getRepeatCount() >= 6) { finish(); }
+                          // Back always leaves the player (position is saved in finish()).
+                          if (e.getRepeatCount() == 0 && !isFinishing()) {
+                              long now = System.currentTimeMillis();
+                              if (now - lastBack < 2500) finish();
+                              else {
+                                  lastBack = now;
+                                  android.widget.Toast.makeText(this, "Press Back again to exit", android.widget.Toast.LENGTH_SHORT).show();
+                              }
+                          }
                           return true;
                       }
-                      if (e.getAction() == KeyEvent.ACTION_UP) {
-                          long now = SystemClock.uptimeMillis();
-                          if (now - lastBack < 2000) { finish(); return true; }
-                          lastBack = now;
-                          android.widget.Toast.makeText(this, "Back again to exit YouTube", android.widget.Toast.LENGTH_SHORT).show();
-                          // YouTube's own Back
-                          web.evaluateJavascript("(function(){var o={key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true};var t=document.activeElement||document.body;t.dispatchEvent(new KeyboardEvent('keydown',o));t.dispatchEvent(new KeyboardEvent('keyup',o));})()", null);
+                      if (k == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || k == KeyEvent.KEYCODE_SPACE) {
+                          togglePlay();
+                          return true;
                       }
-                      return true;
+                      if (k == KeyEvent.KEYCODE_MEDIA_REWIND) { seekBy(-10000); return true; }
+                      if (k == KeyEvent.KEYCODE_MEDIA_STEP_BACKWARD || k == KeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD || k == KeyEvent.KEYCODE_BUTTON_L1) { seekBy(-10000); return true; }
+                      if (k == KeyEvent.KEYCODE_MEDIA_STEP_FORWARD || k == KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD || k == KeyEvent.KEYCODE_BUTTON_R1) { seekBy(30000); return true; }
+                      if (k == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) { seekBy(30000); return true; }
+                      if (!shown) {
+                          if (k == KeyEvent.KEYCODE_DPAD_LEFT) { seekBy(-10000L * (1 + Math.min(e.getRepeatCount() / 3, 5))); showControls(); return true; }
+                          if (k == KeyEvent.KEYCODE_DPAD_RIGHT) { seekBy(30000L * (1 + Math.min(e.getRepeatCount() / 3, 5))); showControls(); return true; }
+                          if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) {
+                              showControls();
+                              playIcon.requestFocus();
+                              return true;
+                          }
+                      } else {
+                          scheduleHide();
+                          View cf = getCurrentFocus();
+                          if (cf != null && (!inOverlay(cf) || !cf.isShown())) { playIcon.requestFocus(); cf = null; }
+                          if (cf == null && (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN || k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER)) {
+                              playIcon.requestFocus();
+                              return true;
+                          }
+                          if ((k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) && (cf == null || cf instanceof SkiIconView || cf instanceof SeekBar)) {
+                              long mult = 1 + Math.min(e.getRepeatCount() / 3, 5);
+                              seekBy(k == KeyEvent.KEYCODE_DPAD_LEFT ? -10000L * mult : 30000L * mult);
+                              return true;
+                          }
+                      }
                   }
                   return super.dispatchKeyEvent(e);
               }
@@ -2086,7 +2113,6 @@ jobs:
                   return super.dispatchKeyEvent(e);
               }
 
-              @Override public void onBackPressed() { finish(); }
               @Override protected void onPause() { super.onPause(); CookieManager.getInstance().flush(); }
               @Override protected void onDestroy() { if (web != null) { web.destroy(); } super.onDestroy(); }
           }
