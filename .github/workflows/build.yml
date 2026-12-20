@@ -2058,7 +2058,7 @@ jobs:
           public class SkiYtActivity extends Activity {
               private WebView web;
               private long lastBack = 0;
-              private static final String UA = "Mozilla/5.0 (Linux armv7l) Cobalt/22.lts.3.314052-gold (unlike Gecko) v8/8.8.278.8-jit gles Starboard/13, Unknown_ATV_2019_Unknown/1.0 (Unknown, Unknown, Wired)";
+              private static final String UA = "Mozilla/5.0 (Linux armv7l) Cobalt/22.lts.3.314052-gold (unlike Gecko) v8/8.8.278.8-jit gles Starboard/13, Sony_ATV_2021_Unknown/1.0 (Sony, BRAVIA 4K UR2, Wired)";
 
               @Override
               protected void onCreate(Bundle b) {
