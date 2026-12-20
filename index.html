@@ -1122,7 +1122,7 @@ settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l
 function render(){
 if(document.body&&document.body.classList)document.body.classList.toggle("dvw",view!==null);
 const hid=S.hideTabs||{};if(hid[S.tab]&&S.tab!=="settings")S.tab="home";const tabs0=[["home","Home"],["search","Search"],["sports","Sports"],["tv","TV"],["vod","VOD"],["discover","Discover"],["cal","Calendar"],["lib","Library"],["settings","Settings"]].filter(t=>!hid[t[0]]);
-const tabs=(isIOS()&&window.Capacitor.Plugins.SkiWeb?tabs0.slice(0,3).concat([["yt","YouTube"]],tabs0.slice(3)):tabs0);
+const tabs=(isIOS()?tabs0.slice(0,3).concat([["yt","YouTube"]],tabs0.slice(3)):tabs0);
 $("#nav").innerHTML=tabs.map(t=>`<button data-tab="${t[0]}" aria-current="${S.tab===t[0]&&view===null}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAVI[t[0]]}</svg><span>${t[1]}</span></button>`).join("");
 $("#hdr").textContent="";if(isTvMode()&&S.pf&&S.pf.name)$("#nav").insertAdjacentHTML("afterbegin",'<div class="navp"><i>'+esc(S.pf.name.charAt(0).toUpperCase())+"</i><b>"+esc(S.pf.name)+"</b></div>");
 $("#app").innerHTML=view!==null?detail():S.tab==="home"?home():S.tab==="search"?search():S.tab==="sports"?sports():S.tab==="tv"?tvTab():S.tab==="vod"?vodTab():S.tab==="discover"?discover():S.tab==="cal"?calendar():S.tab==="lib"?lib():settings();
@@ -1533,7 +1533,7 @@ render();
 function end(){if(done)return;done=1;b.classList.add("out");setTimeout(()=>b.remove(),600)}
 const rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 setTimeout(end,rm?700:(function(){try{return S.pf&&S.pf.noboot?400:2700}catch(e){return 2700}})());b.addEventListener("click",end)})();
-document.addEventListener("click",e=>{const b=e.target.closest('nav button[data-tab="yt"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();try{window.Capacitor.Plugins.SkiWeb.open({url:"https://m.youtube.com/"})}catch(_){}},true);
+document.addEventListener("click",e=>{const b=e.target.closest('nav button[data-tab="yt"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();try{const C=window.Capacitor,P=(C.Plugins&&C.Plugins.SkiWeb)||C.registerPlugin("SkiWeb");P.open({url:"https://m.youtube.com/"})}catch(_){}},true);
 </script>
 </body>
 </html>
