@@ -2070,11 +2070,15 @@ jobs:
               public boolean dispatchKeyEvent(KeyEvent e) {
                   int k = e.getKeyCode();
                   if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE) {
+                      if (e.getAction() == KeyEvent.ACTION_DOWN) {
+                          if (e.getRepeatCount() >= 6) { finish(); }
+                          return true;
+                      }
                       if (e.getAction() == KeyEvent.ACTION_UP) {
                           long now = SystemClock.uptimeMillis();
-                          if (now - lastBack < 700) { finish(); return true; }
+                          if (now - lastBack < 2000) { finish(); return true; }
                           lastBack = now;
-                          // first press: act as YouTube's Back (Escape); press twice quickly to leave
+                          android.widget.Toast.makeText(this, "Back again to exit YouTube", android.widget.Toast.LENGTH_SHORT).show();
                           web.evaluateJavascript("(function(){var o={key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true};var t=document.activeElement||document.body;t.dispatchEvent(new KeyboardEvent('keydown',o));t.dispatchEvent(new KeyboardEvent('keyup',o));})()", null);
                       }
                       return true;
