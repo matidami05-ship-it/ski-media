@@ -1799,6 +1799,11 @@ jobs:
                   if (e.getAction() == KeyEvent.ACTION_DOWN) {
                       int k = e.getKeyCode();
                       boolean shown = overlay.getVisibility() == View.VISIBLE;
+                      if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE) {
+                          // Back always leaves the player (position is saved in finish()).
+                          if (e.getRepeatCount() == 0 && !isFinishing()) finish();
+                          return true;
+                      }
                       if (k == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || k == KeyEvent.KEYCODE_SPACE) {
                           togglePlay();
                           return true;
@@ -1823,10 +1828,6 @@ jobs:
                               seekBy(k == KeyEvent.KEYCODE_DPAD_LEFT ? -10000L * mult : 30000L * mult);
                               return true;
                           }
-                          if (k == KeyEvent.KEYCODE_BACK) {
-                              overlay.setVisibility(View.GONE);
-                              return true;
-                          }
                       }
                   }
                   return super.dispatchKeyEvent(e);
@@ -1846,6 +1847,11 @@ jobs:
               public void onWindowFocusChanged(boolean hasFocus) {
                   super.onWindowFocusChanged(hasFocus);
                   if (hasFocus) hideSystemUi();
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (!isFinishing()) finish();
               }
 
               @Override
