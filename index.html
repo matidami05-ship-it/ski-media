@@ -478,7 +478,7 @@ return `<button class="card" data-open="${i}"><div class="poster" style="${pbg(i
 
 function home(){
 const cw=pf("showcw",true),cont=cw?contList():[];
-return `${pf("nohero",false)?"":'<div id="hero"></div>'}${cw?'<h2>Continue watching</h2>':''}${cont.length?`<div class="row">${cont.map(i=>card(i,true)).join("")}</div>`:(!cw?'':'<p class="meta" style="margin:4px 0 16px">Nothing in progress yet. Start a movie or episode and it shows up here so you can pick up where you left off.</p>')}
+return `${pf("nohero",false)?"":'<div id="hero"></div>'}${cw?'<h2>Continue watching</h2>':''}${cont.length?`<div class="row">${cont.map(i=>card(i,true)).join("")}</div>`:(!cw?'':'<p class="meta" style="margin:4px 0 16px">Nothing in progress yet. Start a movie or episode and it shows up here so you can pick up where you left off.</p>')}${(pf("showsaved",true)&&S.watchlist.length)?`<h2>Saved</h2><div class="row">${S.watchlist.filter(i=>CAT[i]).map(i=>card(i,false)).join("")}</div>`:""}
 <div id="arows"></div>${manage("home")}${S.addons.length?'':'<div class="panel"><h3>Add more catalogs</h3><p>Ski Media loads catalogs and sources from addons you install yourself. Add an addon URL in Settings.</p><button class="btn alt" data-tab="settings">Open settings</button></div>'}`}
 
 let Q="";
@@ -1304,7 +1304,9 @@ const ov=dx?Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top):Math.min(r.right,q
 let sc=main+cross*(ov>0?1:3);
 if(e.closest("nav")&&!a.closest("nav")&&dx>=0)sc+=1e4;
 if(sc<bs){bs=sc;best=e}}
-if(!best)return false;best.focus({preventScroll:true});ensureVisible(best);return true}
+const SCR=document.getElementById("scr");
+if(!best){if(dy<0&&SCR&&SCR.scrollTop>0){SCR.scrollTo({top:0});return true}return false}
+best.focus({preventScroll:true});if(dy<0&&SCR&&best.closest("header")){SCR.scrollTo({top:0});return true}ensureVisible(best);return true}
 document.addEventListener("keydown",e=>{if(!document.body.classList.contains("tv"))return;
 const a=document.activeElement,k=e.key;
 if((k==="Enter"||k===" ")&&a&&a.matches&&a.matches('[role="button"],.ep')&&!(a.tagName==="BUTTON")){e.preventDefault();a.click();return}
@@ -1331,7 +1333,7 @@ function lookPanels(){return '<div class="panel"><h3>Theme</h3><p>Colour and sha
 +'<div class="panel"><h3>Ambient mode</h3><p>Fill the screen with artwork from your home banner when nothing has been touched for a while. Press any button to wake.</p>'+pchk("ambient","Ambient mode",false)+psel("ambdelay","Start after",[[1,"1 minute"],[5,"5 minutes"],[10,"10 minutes"],[15,"15 minutes"]],5)+'</div>'
 +(document.body.classList.contains("tv")?'<div class="panel"><h3>TV sidebar</h3><p>The tab bar normally slides away while you browse.</p>'+pchk("navfix","Always show the sidebar",false)+'</div>':'')}
 function pbExtra(){return '<div class="panel"><h3>Default language</h3><p>Which audio language Play picks first. The second button always picks the other one.</p>'+psel("deflang","Audio language",[["en","English"],["pl","Polish"]],"en")+'</div>'}
-function dispExtra(){return '<div class="panel"><h3>Home layout</h3><p>What shows on the Home screen.</p>'+pchk("showcw","Show Continue Watching",true)+pchk("ctype","Show catalog type next to row names (Movie / Series)",true)+'</div>'+'<div class="panel"><h3>Profile</h3><p>Shown at the top of the TV sidebar.</p><label for="pf_name">Name</label><input id="pf_name" data-pref="name" value="'+esc(pf("name",""))+'" placeholder="Your name" autocomplete="off"></div>'}
+function dispExtra(){return '<div class="panel"><h3>Home layout</h3><p>What shows on the Home screen.</p>'+pchk("showcw","Show Continue Watching",true)+pchk("showsaved","Show saved titles under Continue Watching",true)+pchk("ctype","Show catalog type next to row names (Movie / Series)",true)+'</div>'+'<div class="panel"><h3>Profile</h3><p>Shown at the top of the TV sidebar.</p><label for="pf_name">Name</label><input id="pf_name" data-pref="name" value="'+esc(pf("name",""))+'" placeholder="Your name" autocomplete="off"></div>'}
 const ACCS={white:["#ffffff","#ffffff"],red:["#ff4d5a","#e23d45"],blue:["#4aa8ff","#2f8fd8"],purple:["#a974ff","#8a4fe0"],green:["#3ddc97","#27b377"],orange:["#ff9a4d","#e8772a"]};
 function applyPrefs(){const f=S.pf||{},r=document.documentElement,A=ACCS[f.acc||"red"]||ACCS.red;r.style.setProperty("--red",A[0]);r.style.setProperty("--acc",A[1]);r.style.setProperty("--pz",{c:.75,s:.85,m:1,b:1.1,l:1.2,x:1.35}[f.psize||"m"]);
 {const th=f.theme||(isTvMode()?"dark":"auto");if(th==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",th)}r.style.setProperty("--pr",(f.prad==null?14:f.prad)+"px");["land","depth","blurunw","notrailer"].forEach(k=>document.body.classList.toggle(k,!!f[k]));r.classList.toggle("amoled",!!f.amoled);r.classList.toggle("pureblack",!!f.pureblack);["sys","serif","mono","round"].forEach(k=>document.body.classList.toggle("ff-"+k,f.font===k));document.body.classList.toggle("nomo",!!f.nomo);document.body.classList.toggle("navfix",!!f.navfix)}
