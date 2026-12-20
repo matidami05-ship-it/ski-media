@@ -1347,6 +1347,38 @@ document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.datase
 applyPrefs();
 function cnm(n){return pf("ctype",true)?n:String(n).replace(/\s*[-–·]\s*(Movies?|Series|TV|Shows?)\s*$/i,"")}
 
+/* TV: hold OK on a poster or episode for Play / Mark watched */
+(function(){
+let LPM=null;
+const css=document.createElement("style");css.textContent="#lpm{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}#lpm div{background:#121b25;border-radius:22px;padding:18px;min-width:300px;box-shadow:0 0 0 1px rgba(255,255,255,.1)}#lpm h4{margin:0 0 12px;font-size:18px;color:#fff}#lpm button{display:block;width:100%;margin:6px 0;padding:14px 18px;font-size:18px;text-align:left;border-radius:14px;border:0;background:#1f2c3a;color:#fff}#lpm button.on{background:#fff;color:#000;outline:3px solid var(--acc,#e23d45)}";document.head.appendChild(css);
+function closeM(){if(LPM){LPM.m.remove();LPM=null}}
+function openM(a){
+const isEp=a.classList.contains("ep"),i=isEp?view:+a.dataset.open,m=CAT[i];if(!m)return;
+let done;if(isEp){const c=a.querySelector(".epck");done=c&&c.classList.contains("on")}else done=!!S.watched[m.id];
+const acts=[["Play",()=>{if(isEp)a.click();else{a.click();setTimeout(()=>{const b=document.querySelector(".playbig");if(b)b.click()},450)}}],
+[done?"Mark unwatched":"Mark watched",()=>{if(isEp){const c=a.querySelector(".epck");if(c)c.click()}else{if(S.watched[m.id]){delete S.watched[m.id];queue("unwatch:"+m.id)}else{S.watched[m.id]=1;delete S.progress[i];queue("history:"+m.id)}save();render();toast("Updated")}}],
+["Cancel",()=>{}]];
+const el=document.createElement("div");el.id="lpm";el.innerHTML='<div><h4>'+esc(isEp?(a.querySelector("b")?"Episode "+a.querySelector("b").textContent:m.t):m.t)+'</h4>'+acts.map((x,n)=>'<button data-n="'+n+'">'+x[0]+'</button>').join("")+'</div>';
+document.body.appendChild(el);LPM={m:el,acts,sel:0,from:a};
+const bs=el.querySelectorAll("button");const set=n=>{LPM.sel=(n+bs.length)%bs.length;bs.forEach((b,k)=>b.classList.toggle("on",k===LPM.sel))};set(0);LPM.set=set}
+document.addEventListener("keydown",e=>{
+if(!document.body.classList.contains("tv"))return;
+if(LPM){const k=e.key;if(["ArrowUp","ArrowDown"].includes(k)){e.preventDefault();e.stopImmediatePropagation();LPM.set(LPM.sel+(k==="ArrowDown"?1:-1));return}
+if(k==="Enter"||k===" "||e.keyCode===23){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){const f=LPM.acts[LPM.sel][1];closeM();setTimeout(f,30)}return}
+if(k==="Escape"||k==="Backspace"||k==="GoBack"||e.keyCode===4){e.preventDefault();e.stopImmediatePropagation();closeM();return}
+e.preventDefault();e.stopImmediatePropagation();return}
+const a=document.activeElement;if(!a||!a.classList)return;
+if((e.key==="Enter"||e.keyCode===23)&&(a.classList.contains("card")||a.classList.contains("ep"))){
+e.preventDefault();e.stopImmediatePropagation();
+if(!e.repeat){a.__dn=Date.now();a.__lp=0;return}
+if(a.__dn&&!a.__lp&&Date.now()-a.__dn>=450){a.__lp=1;openM(a)}}},true);
+document.addEventListener("keyup",e=>{
+if(!document.body.classList.contains("tv")||LPM)return;
+if(e.key!=="Enter"&&e.keyCode!==23)return;
+const a=document.activeElement;if(!a||!a.__dn)return;
+const lp=a.__lp;a.__dn=0;a.__lp=0;e.preventDefault();e.stopImmediatePropagation();if(!lp)a.click()},true);
+})();
+
 const IMR={};
 async function ensureImdb(i){const m=CAT[i];if(!m||/^tt\d+$/.test(m.aid||m.id)||isLive(m))return false;if(m.aid&&/^tt\d+$/.test(m.aid))return true;
 const key=m.id;if(!(key in IMR))IMR[key]=(async()=>{const ty=isTv(m)?"series":"movie",nm=String(m.t||"").trim().toLowerCase();if(!nm)return null;
