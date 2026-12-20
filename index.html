@@ -394,6 +394,9 @@ body.tv .panel,body.tv .src{box-shadow:none!important}
 body.tv{zoom:var(--tvz,.85)}
 body.tv .dtback{position:absolute!important;left:22px!important;top:18px!important;margin:0!important;transform:none}
 body.tv .card{flex:0 0 calc(190px*var(--pz,1)*var(--rz,1.25))}body.tv .poster{height:calc(285px*var(--pz,1)*var(--rz,1.25))}
+.schd{margin:16px 0 6px;font-size:15px;color:var(--mute,#9fb0c0);font-family:inherit}
+.schr{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:6px 0;padding:12px 14px;border-radius:14px;border:0;background:var(--panel);color:var(--snow);font:inherit}
+.schr .sct{flex:0 0 92px;font-size:16px;color:var(--blue)}.schr .scn{flex:1;font-size:16px}.schlive{background:#e23d45;color:#fff;border-radius:6px;padding:2px 8px;font-size:13px}
 </style>
 </head>
 <body>
@@ -792,9 +795,35 @@ return'<div class="panel"><h3>My teams</h3>'+(T.length?'<div style="display:flex
 +'<button class="btn alt" data-tmedit style="margin:0">'+(TMO?'Done':'Choose teams')+'</button>'
 +(TMO?'<div style="display:flex;gap:8px;margin-top:12px"><input id="tmin" placeholder="Type a team name" autocomplete="off" style="flex:1"><button class="btn" data-tmadd style="margin:0">Add</button></div>'
 +(sg.length?'<p class="meta" style="margin:12px 0 6px">From the events your addons list:</p><div style="display:flex;flex-wrap:wrap;gap:8px;max-height:220px;overflow:auto">'+sg.map((t,n)=>'<button class="btn alt" style="margin:0;padding:8px 12px" data-tm="'+esc(t)+'">+ '+esc(t)+'</button>').join("")+'</div>':'<p class="meta" style="margin-top:12px">Suggestions appear once events finish loading.</p>'):'')+'</div>'}
+const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function evWhen(m){
+for(const k of ["released","date","startTime","start","datetime"]){if(m[k]){const d=new Date(m[k]);if(!isNaN(d))return d}}
+const t=[m.name,m.description,m.releaseInfo].filter(Boolean).join(" ");
+let x=t.match(/(\d{4})-(\d{2})-(\d{2})[T ](\d{1,2}):(\d{2})(?::\d{2})?\s*(Z|UTC|GMT|[+-]\d{2}:?\d{2})?/i);
+if(x){const tz=x[6]&&/^[+-]/.test(x[6])?x[6].replace(/^([+-]\d{2})(\d{2})$/,"$1:$2"):(x[6]?"Z":"");const d=new Date(x[1]+"-"+x[2]+"-"+x[3]+"T"+x[4].padStart(2,"0")+":"+x[5]+":00"+tz);if(!isNaN(d))return d}
+const tm=t.match(/\b(\d{1,2}):(\d{2})\s*(am|pm)?\s*(UTC|GMT|Z)?\b/i);
+let y,mo,da;
+const iso=t.match(/(\d{4})-(\d{2})-(\d{2})/);
+if(iso){y=+iso[1];mo=+iso[2]-1;da=+iso[3]}
+else{const mn=t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?![\d:])(?:,?\s+(\d{4}))?/i)||null;
+if(mn){mo=MON[mn[1].toLowerCase()];da=+mn[2];y=mn[3]?+mn[3]:new Date().getFullYear()}
+else{const md=t.match(/\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:,?\s+(\d{4}))?/i);if(md){da=+md[1];mo=MON[md[2].toLowerCase()];y=md[3]?+md[3]:new Date().getFullYear()}}}
+if(!tm&&y==null)return null;
+let h=0,mi=0,utc=false;if(tm){h=+tm[1];mi=+tm[2];if(tm[3]){const pm=/pm/i.test(tm[3]);if(pm&&h<12)h+=12;if(!pm&&h===12)h=0}utc=!!tm[4]}
+if(y==null){const n=new Date();y=utc?n.getUTCFullYear():n.getFullYear();mo=utc?n.getUTCMonth():n.getMonth();da=utc?n.getUTCDate():n.getDate()}
+const d=utc?new Date(Date.UTC(y,mo,da,h,mi)):new Date(y,mo,da,h,mi);return isNaN(d)?null:d}
+function dayLbl(d){const n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()),b=new Date(d.getFullYear(),d.getMonth(),d.getDate()),k=Math.round((b-a)/864e5);
+return k===0?"Today":k===1?"Tomorrow":d.toLocaleDateString([],{weekday:"long",month:"short",day:"numeric"})}
+function schedHtml(ev){const now=Date.now(),rows=ev.map(e=>({e,d:evWhen(e.m)})).filter(r=>!r.d||r.d.getTime()>now-3*36e5);
+const dated=rows.filter(r=>r.d).sort((a,b)=>a.d-b.d),und=rows.filter(r=>!r.d);let out='<h2>My teams schedule</h2>',last="";
+dated.forEach(r=>{const l=dayLbl(r.d);if(l!==last){out+='<h3 class="schd">'+esc(l)+'</h3>';last=l}
+const live=r.d.getTime()<=now,i=adoptM(r.e.m,r.e.type);
+out+='<button class="schr" data-open="'+i+'"><b class="sct">'+(live?'<span class="schlive">LIVE</span>':esc(r.d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})))+'</b><span class="scn">'+esc(String(r.e.m.name||"").replace(/^[^:]{2,20}:\s+/,""))+'</span></button>'});
+if(und.length){out+='<h3 class="schd">Time not listed</h3>';und.forEach(r=>{const i=adoptM(r.e.m,r.e.type);out+='<button class="schr" data-open="'+i+'"><b class="sct">\u2014</b><span class="scn">'+esc(String(r.e.m.name||"").replace(/^[^:]{2,20}:\s+/,""))+'</span></button>'})}
+return out}
 function paintTeams(){const el=$("#steams");if(!el)return;
 const T=S.teams.map(nz),seen=new Set(),ev=SEV.filter(e=>{const x=evText(e.m);return T.some(t=>x.includes(t))&&!seen.has(e.type+e.m.id)&&seen.add(e.type+e.m.id)}).slice(0,40);
-el.innerHTML=(T.length?(ev.length?'<h2>My teams</h2><div class="row">'+ev.map(e=>card(adoptM(e.m,e.type))).join("")+'</div>':'<p class="meta">No upcoming events found for your teams yet.</p>'):'');
+el.innerHTML=(T.length?(ev.length?schedHtml(ev):'<p class="meta">No upcoming events found for your teams yet.</p>'):'');
 const tp=$("#stpanel");if(tp&&document.activeElement!==$("#tmin"))tp.innerHTML=teamsHtml()}
 function sports(){if(!S.addons.length)return `<h2>Sports</h2><div class="panel"><h3>Add a sports addon</h3><p>Install a Stremio-format addon that offers sports or live events in Settings. Its catalogs show up here.</p><button class="btn alt" data-tab="settings">Open settings</button></div>`;
 return `<h2>Sports</h2><input id="sq" type="search" value="${esc(SQ)}" placeholder="Search events and teams" autocomplete="off" aria-label="Search sports"><div id="sres"></div><div id="stpanel" style="margin-top:12px">${teamsHtml()}</div><div id="steams"></div><div id="srows">${catList("sports").some(x=>x.on)?'':'<p class="meta">No sports catalogs are showing. Tap See more to choose some.</p>'}</div>${manage("sports")}`}
