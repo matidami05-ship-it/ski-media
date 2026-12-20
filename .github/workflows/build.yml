@@ -1104,6 +1104,8 @@ jobs:
           import android.widget.Toast;
           import androidx.appcompat.app.AppCompatActivity;
           import androidx.media3.common.C;
+          import androidx.media3.ui.CaptionStyleCompat;
+          import androidx.media3.ui.SubtitleView;
           import androidx.media3.common.Format;
           import androidx.media3.common.MediaItem;
           import androidx.media3.common.MediaMetadata;
@@ -1250,6 +1252,15 @@ jobs:
                   root.setBackgroundColor(0xFF000000);
                   playerView = new PlayerView(this);
                   playerView.setUseController(false);
+                  SubtitleView subV = playerView.getSubtitleView();
+                  if (subV != null) {
+                      subV.setApplyEmbeddedStyles(false);
+                      subV.setApplyEmbeddedFontSizes(false);
+                      subV.setStyle(new CaptionStyleCompat(Color.WHITE, Color.TRANSPARENT, Color.TRANSPARENT,
+                          CaptionStyleCompat.EDGE_TYPE_OUTLINE, Color.BLACK, Typeface.DEFAULT_BOLD));
+                      subV.setFractionalTextSize(0.058f);
+                      subV.setBottomPaddingFraction(0.08f);
+                  }
                   root.addView(playerView, new FrameLayout.LayoutParams(
                       FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
