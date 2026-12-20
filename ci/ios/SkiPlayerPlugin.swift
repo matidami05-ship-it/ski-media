@@ -130,12 +130,43 @@ final class SkiPlayerVC: UIViewController, UIGestureRecognizerDelegate {
         spinner.startAnimating()
 
         player.drawable = video
+        openMedia()
+        timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.tick() }
+        scheduleHide()
+    }
+
+    private var userPaused = false
+    private var reopening = false
+    private var stallPos: Int32 = -1
+    private var stallSince = Date()
+    private var retries = 0
+    private func openMedia(resumeAt: Int32 = 0) {
         let media = VLCMedia(url: url)
         media.addOptions(["network-caching": 4000, "http-user-agent": "Mozilla/5.0 (iPhone) SkiMedia"])
         player.media = media
         player.play()
-        timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.tick() }
-        scheduleHide()
+        if resumeAt > 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+                guard let self = self, !self.finished else { return }
+                self.player.time = VLCTime(int: resumeAt)
+            }
+        }
+    }
+    /// First play often freezes on a cold stream; reopening (what a manual restart does) fixes it.
+    private func watchStall(_ pos: Int32) {
+        if seeking || ended || !started { stallPos = -1; return }
+        let waiting = !player.isPlaying
+        if pos != stallPos { stallPos = pos; stallSince = Date(); return }
+        _ = waiting
+        if Date().timeIntervalSince(stallSince) > 7 && retries < 3 {
+            retries += 1
+            stallSince = Date()
+            spinner.startAnimating()
+            reopening = true
+            player.stop()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.reopening = false }
+            openMedia(resumeAt: max(pos, startMs > 5000 ? startMs : 0))
+        }
     }
 
     private func mkButton(_ title: String, _ sel: Selector, size: CGFloat = 15) -> UIButton {
@@ -308,6 +339,7 @@ final class SkiPlayerVC: UIViewController, UIGestureRecognizerDelegate {
         let st = player.state
         if !started && Date().timeIntervalSince(openedAt) > 75 { finish(["error": "timed out"]); return }
         if st == .error { finish(["error": "playback failed"]); return }
+        if reopening { return }
         if st == .ended || st == .stopped, started, !ended { onEnded(); return }
         if player.isPlaying {
             if !started {
@@ -333,6 +365,7 @@ final class SkiPlayerVC: UIViewController, UIGestureRecognizerDelegate {
         } else if st == .buffering || st == .opening {
             spinner.startAnimating()
         }
+        if started && !userPaused { watchStall(pos) }
         playBtn.setTitle(player.isPlaying ? "❚❚" : "▶", for: .normal)
         if !seeking && dur > 0 {
             slider.value = Float(pos) / Float(dur)
@@ -401,7 +434,7 @@ final class SkiPlayerVC: UIViewController, UIGestureRecognizerDelegate {
     private func scheduleHide() { lastTouch = Date() }
 
     @objc private func togglePlay() {
-        if player.isPlaying { player.pause() } else { player.play() }
+        if player.isPlaying { userPaused = true; player.pause() } else { userPaused = false; player.play() }
         scheduleHide()
     }
     private func seekBy(_ secs: Int32) {
