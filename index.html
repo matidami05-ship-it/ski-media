@@ -1355,7 +1355,7 @@ const ddx=ex-cx,ddy=ey-cy;let main=dx?ddx*dx:ddy*dy;if(main<=2)continue;
 let cross=dx?Math.abs(ddy):Math.abs(ddx);
 const ov=dx?Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top):Math.min(r.right,q.right)-Math.max(r.left,q.left);
 let sc=main+cross*(ov>0?1:3);
-if(e.closest("nav")&&!a.closest("nav")&&dx>=0)sc+=1e4;
+if(e.closest("nav")&&!a.closest("nav")){if(dx===0)continue;if(dx>0)sc+=1e4}
 if(sc<bs){bs=sc;best=e}}
 const SCR=document.getElementById("scr");
 if(!best){if(dy<0&&SCR&&SCR.scrollTop>0){SCR.scrollTo({top:0});return true}return false}
