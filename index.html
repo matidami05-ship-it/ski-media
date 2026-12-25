@@ -727,7 +727,7 @@ async function playBest(vi){const p=$("#pl");p.hidden=false;p.style.cssText="";p
 {const m0=CAT[vi];if(isTv(m0)&&!/^tt\d+$/.test(m0.aid||m0.id)){p.textContent=S.tmdb.on?"Still looking up this series. Try again in a moment.":"Open this series from a catalog addon so it can be found.";if(S.tmdb.on)loadTmdb(vi);return}}
 if(!STR.length)await loadStreams();if(view!==vi)return;
 const c=STR.filter(x=>scoreStream(x)>-900).slice(0,4);
-if(!c.length){p.textContent="No playable sources found. Check your addons in Settings.";return}
+if(!c.length){p.textContent="No playable sources found. Check your addons in Settings.";try{const dg=(Ski.sdiag||[]).map(d=>d.n+": "+(d.e?"error "+d.e:(d.c||0)+" stream(s)"+(d.k?" ["+d.k+"] url="+d.u:""))+" (type "+d.t+")").join(" | ");if(dg){const sm=document.createElement("small");sm.style.cssText="display:block;margin-top:8px;opacity:.7;word-break:break-word";sm.textContent="Debug: "+dg+" | id "+String(CAT[vi].aid||CAT[vi].id).slice(0,40);p.appendChild(sm)}}catch(_){}return}
 let last="";for(const s of c){try{const r=await resolveSource(s,t=>{if(view===vi)p.textContent=t});if(view!==vi)return;await launch(r,vi,p);return}
 catch(err){last=err.message;if(/Settings|Only Real-Debrid|rejected/.test(last))break;if(view===vi)p.textContent="That source failed ("+last+"). Trying the next one..."}}
 if(view===vi)p.textContent="No source worked: "+last}

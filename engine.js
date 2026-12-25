@@ -8,9 +8,12 @@ const Ski={
       cats:(m.catalogs||[]).filter(c=>!(c.extra||[]).some(e=>e.isRequired)).map(c=>({type:c.type,id:c.id,name:c.name||c.id})),
       res:(m.resources||[]).map(r=>r.name||r)}},
   catalog(a,c){return Ski.j(`${a.url}/catalog/${c.type}/${c.id}.json`).then(r=>r.metas||[])},
-  async streams(addons,type,id){const out=[];
+  async streams(addons,type,id){const out=[];Ski.sdiag=[];
     await Promise.all(addons.filter(a=>a.res.includes("stream")).map(async a=>{
-      try{const r=await Ski.j(`${a.url}/stream/${type}/${encodeURIComponent(id)}.json`);(r.streams||[]).forEach(s=>out.push({...s,addon:a.name}))}catch(e){}}));
+      const d={n:a.name||"addon",t:type};Ski.sdiag.push(d);
+      try{const r=await Ski.j(`${a.url}/stream/${type}/${encodeURIComponent(id)}.json`);const ss=r.streams||[];d.c=ss.length;
+        if(ss[0]){d.k=Object.keys(ss[0]).join(",");const u=String(ss[0].url||ss[0].externalUrl||"");d.u=u?u.split(":")[0]+(ss[0].externalUrl&&!ss[0].url?"(external)":""):"none"}
+        ss.forEach(s=>out.push({...s,addon:a.name}))}catch(e){d.e=String(e&&e.message||e).slice(0,60)}}));
     return out},
   native(){return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())},
   px(url,opt){return Ski.native()?fetch(url,opt):fetch("/api/proxy?url="+encodeURIComponent(url),opt)},
