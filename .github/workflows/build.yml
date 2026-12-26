@@ -1518,8 +1518,8 @@ jobs:
 
                   MediaItem.Builder mb = new MediaItem.Builder()
                       .setUri(Uri.parse(url))
-                  { String ul = url == null ? "" : url.toLowerCase(); if (ul.contains(".m3u8") || ul.contains("m3u8?") || ul.contains("/m3u8")) mb.setMimeType(MimeTypes.APPLICATION_M3U8); }
                       .setMediaMetadata(new MediaMetadata.Builder().setTitle(title == null ? "" : title).build());
+                  { String ul = url == null ? "" : url.toLowerCase(); if (ul.contains(".m3u8") || ul.contains("m3u8?") || ul.contains("/m3u8")) mb.setMimeType(MimeTypes.APPLICATION_M3U8); }
                   List<MediaItem.SubtitleConfiguration> subs = new ArrayList<>();
                   if (subsJson != null && !subsJson.isEmpty()) {
                       try {
