@@ -1584,6 +1584,15 @@ jobs:
                                   return;
                               } catch (Exception ex) { }
                           }
+                          if (!triedSniff && (e.errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED || e.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED || e.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED || e.errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED)) {
+                              triedSniff = true;
+                              try {
+                                  player.setMediaItem(new MediaItem.Builder().setUri(Uri.parse(url)).build());
+                                  player.prepare();
+                                  player.setPlayWhenReady(true);
+                                  return;
+                              } catch (Exception ex) { }
+                          }
                           error = e.getErrorCodeName(); try { Throwable c = e.getCause(); errDetail = (c != null ? c.getClass().getSimpleName() + ": " + c.getMessage() : String.valueOf(e.getMessage())); if (errDetail != null && errDetail.length() > 160) errDetail = errDetail.substring(0, 160); } catch (Exception x) { }
                           finish();
                       }
@@ -1962,6 +1971,7 @@ jobs:
               }
 
               private boolean triedHls = false;
+              private boolean triedSniff = false;
               private android.media.audiofx.LoudnessEnhancer enhancer;
               private int enhSession = -1;
               private void applyBoost() {
