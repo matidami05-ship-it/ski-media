@@ -1501,6 +1501,16 @@ jobs:
                       .setUserAgent("SkiMedia/1.0")
                       .setConnectTimeoutMs(15000)
                       .setReadTimeoutMs(30000);
+                  try {
+                      String hj = getIntent().getStringExtra("hdr");
+                      if (hj != null && !hj.isEmpty()) {
+                          org.json.JSONObject ho = new org.json.JSONObject(hj);
+                          java.util.Map<String, String> hm = new java.util.HashMap<>();
+                          java.util.Iterator<String> hk = ho.keys();
+                          while (hk.hasNext()) { String k = hk.next(); String v = ho.optString(k, ""); if (k.equalsIgnoreCase("user-agent")) http.setUserAgent(v); else hm.put(k, v); }
+                          http.setDefaultRequestProperties(hm);
+                      }
+                  } catch (Exception ex) { }
                   player = new ExoPlayer.Builder(this, renderers)
                       .setMediaSourceFactory(new DefaultMediaSourceFactory(http))
                       .setSeekBackIncrementMs(10000)
@@ -2009,6 +2019,7 @@ jobs:
                   Double pos = call.getDouble("pos", 0.0);
                   intent.putExtra("pos", pos == null ? 0L : (long) pos.doubleValue());
                   intent.putExtra("sub", call.getString("sub", ""));
+                  intent.putExtra("hdr", call.getString("hdr", ""));
                   Integer bst = call.getInt("boost", 0);
                   intent.putExtra("boost", bst == null ? 0 : bst);
                   intent.putExtra("mid", call.getString("mid", ""));

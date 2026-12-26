@@ -714,7 +714,8 @@ if(useSki()){let subs=[];try{subs=await Promise.race([fetchSubs(vi,cur),new Prom
 if(view!==vi&&view!==null){}
 try{if(view===vi&&p)p.textContent="Starting the player...";let pgl=[];if(!pos){try{pgl=await Promise.race([pgGet(m.aid||m.id),new Promise(x=>setTimeout(()=>x([]),2500))])}catch(e){}}
 const si=streamInfo(r.s),nx=tv?nextEp(vi,cur):null,bd=[si.q,si.size,String(r.prov||"").toLowerCase()].filter(Boolean);
-const res=await skiP().play({boost:+pf("volboost","0"),mid:m.id,lang:CURLANG==='pl'?'pl':'',url:r.url,title:m.t,sub:epLine(vi,cur),badges:bd,next:!!nx,ask:(window.__binge||0)>=3,pg:pgl.map(x=>({n:x.n,l:x.l})),s:cur.s,e:cur.e,episodes:tv?epList(vi).slice(0,400).map(x=>({s:x.season,e:x.episode,t:x.title||x.name||""})):[],pos:pos*1000,subs:subs.slice(0,10).map(x=>({url:x.url,lang:x.lang}))});
+const _ph=(r.s&&r.s.behaviorHints&&r.s.behaviorHints.proxyHeaders&&r.s.behaviorHints.proxyHeaders.request)||(r.s&&r.s.behaviorHints&&r.s.behaviorHints.headers)||null;
+const res=await skiP().play({hdr:_ph?JSON.stringify(_ph):"",boost:+pf("volboost","0"),mid:m.id,lang:CURLANG==='pl'?'pl':'',url:r.url,title:m.t,sub:epLine(vi,cur),badges:bd,next:!!nx,ask:(window.__binge||0)>=3,pg:pgl.map(x=>({n:x.n,l:x.l})),s:cur.s,e:cur.e,episodes:tv?epList(vi).slice(0,400).map(x=>({s:x.season,e:x.episode,t:x.title||x.name||""})):[],pos:pos*1000,subs:subs.slice(0,10).map(x=>({url:x.url,lang:x.lang}))});
 if(res&&res.next&&nx){onRes(res);if(res.ended){window.__binge=res.asked?0:(window.__binge||0)+1}else window.__binge=0;playEpisode(vi,nx.s,nx.e);return}
 if(res&&res.ep){const q=res.ep.split(":");onRes(res);playEpisode(vi,+q[0],+q[1]);return}
 if(res&&res.error){toast("Ski Player couldn't play this ("+String(res.error).replace(/^ERROR_CODE_/,"").toLowerCase().replace(/_/g," ")+"). Trying VLC.")}else{onRes(res);return}}catch(e){toast("Ski Player isn't in this build yet. Trying VLC.")}}

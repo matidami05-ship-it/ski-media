@@ -22,6 +22,7 @@ public class SkiPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
             vc.subText = call.getString("sub") ?? ""
             vc.startMs = Int32(call.getInt("pos") ?? 0)
             vc.boostDb = call.getInt("boost") ?? 0
+            if let hs = call.getString("hdr"), !hs.isEmpty, let hd = hs.data(using: .utf8), let ho = try? JSONSerialization.jsonObject(with: hd) as? [String: String] { vc.hdr = ho }
             vc.lang = call.getString("lang") ?? ""
             vc.hasNext = call.getBool("next") ?? false
             vc.askWatching = call.getBool("ask") ?? false
@@ -62,6 +63,7 @@ final class SkiPlayerVC: UIViewController, UIGestureRecognizerDelegate {
     var subText = ""
     var startMs: Int32 = 0
     var boostDb = 0
+    var hdr: [String: String] = [:]
     var hasNext = false
     var askWatching = false
     var badges: [String] = []
@@ -144,7 +146,9 @@ final class SkiPlayerVC: UIViewController, UIGestureRecognizerDelegate {
     private var retries = 0
     private func openMedia(resumeAt: Int32 = 0) {
         let media = VLCMedia(url: url)
-        media.addOptions(["network-caching": 4000, "http-user-agent": "Mozilla/5.0 (iPhone) SkiMedia"])
+        var vopts: [String: Any] = ["network-caching": 4000, "http-user-agent": "Mozilla/5.0 (iPhone) SkiMedia"]
+        for (k, v) in hdr { let lk = k.lowercased(); if lk == "user-agent" { vopts["http-user-agent"] = v } else if lk == "referer" || lk == "referrer" { vopts["http-referrer"] = v } }
+        media.addOptions(vopts)
         player.media = media
         player.play()
         if resumeAt > 0 {
