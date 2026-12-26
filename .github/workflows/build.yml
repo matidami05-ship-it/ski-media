@@ -1148,6 +1148,7 @@ jobs:
           private int curS = 0, curE = 0;
           private boolean ended = false, wantNext = false, dragging = false, zoom = false;
               private String error = null;
+              private String errDetail = null;
               private final Handler handler = new Handler(Looper.getMainLooper());
               private final float[] speeds = {1f, 1.25f, 1.5f, 2f, 0.75f};
               private int speedIdx = 0;
@@ -1583,7 +1584,7 @@ jobs:
                                   return;
                               } catch (Exception ex) { }
                           }
-                          error = e.getErrorCodeName();
+                          error = e.getErrorCodeName(); try { Throwable c = e.getCause(); errDetail = (c != null ? c.getClass().getSimpleName() + ": " + c.getMessage() : String.valueOf(e.getMessage())); if (errDetail != null && errDetail.length() > 160) errDetail = errDetail.substring(0, 160); } catch (Exception x) { }
                           finish();
                       }
                   });
@@ -1948,7 +1949,7 @@ jobs:
                   r.putExtra("next", wantNext);
           r.putExtra("asked", asked);
           if (wantEp != null) r.putExtra("ep", wantEp);
-                  if (error != null) r.putExtra("error", error);
+                  if (error != null) r.putExtra("error", error); if (errDetail != null) r.putExtra("errdetail", errDetail);
                   setResult(RESULT_OK, r);
                   super.finish();
               }
@@ -2070,7 +2071,7 @@ jobs:
           String epx = data.getStringExtra("ep");
           if (epx != null) ret.put("ep", epx);
                       String err = data.getStringExtra("error");
-                      if (err != null) ret.put("error", err);
+                      if (err != null) ret.put("error", err); String ed = data.getStringExtra("errdetail"); if (ed != null) ret.put("detail", ed);
                   }
                   call.resolve(ret);
               }
