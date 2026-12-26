@@ -12,7 +12,7 @@ jobs:
       - name: Prepare web files
         run: |
           mkdir -p www
-          cp index.html engine.js manifest.json icon.svg www/
+          cp index.html scoreline.html engine.js manifest.json icon.svg www/
       - uses: actions/setup-node@v4
         with:
           node-version: 20

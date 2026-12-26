@@ -43,7 +43,7 @@ jobs:
         run: |
           set -e
           mkdir -p www
-          cp index.html engine.js manifest.json icon.svg www/
+          cp index.html scoreline.html engine.js manifest.json icon.svg www/
           # iOS bundle id (the Android app keeps its own id)
           node -e 'const f="capacitor.config.json",c=JSON.parse(require("fs").readFileSync(f));c.appId="com.skistudio.media";require("fs").writeFileSync(f,JSON.stringify(c,null,2))'
           npm install
