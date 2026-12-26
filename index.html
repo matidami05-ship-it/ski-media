@@ -414,12 +414,6 @@ body.okbo #app:has(#q)>.note{grid-column:1;grid-row:3;align-self:end}
 #okb .okk.wide{flex:2 1 0;font-size:20px}#okb .okk.space{flex:6 1 0;font-size:20px}
 #okb .okk.on{background:rgba(255,255,255,.34)}#okb .okk.done{background:var(--acc,#e23d45)}
 #okb .okk:focus{outline:none;background:#fff;color:#000;box-shadow:0 0 0 3px var(--acc,#e23d45);transform:scale(1.06)}
-.sseg{display:flex;gap:8px;margin:6px 0 12px}
-.sseg button{flex:0 0 auto;border:0;border-radius:999px;padding:9px 22px;font-size:15px;font-weight:700;background:rgba(128,128,128,.2);color:inherit}
-.sseg button.on{background:var(--acc,#e23d45);color:#fff}
-.sclf{width:100%;height:calc(100vh - 190px);border:0;border-radius:16px;background:#0b0c10;display:block}
-body.tv .sclf{height:calc((100vh - 190px)/var(--tvz,.85))}
-body.tv .sseg button:focus{box-shadow:0 0 0 4px var(--acc,#e23d45);outline:none}
 </style>
 </head>
 <body>
@@ -794,7 +788,6 @@ if(view!==i||!el||(tv&&sid!==`${id}:${EP.s}:${EP.e}`))return;STR=s.slice().sort(
 el.innerHTML=STR.length?STR.map((x,n)=>{const k=/^https?:/i.test(x.url||"")?"Direct":(x.infoHash||/btih:/i.test(x.url||""))?"Debrid":"Unsupported";
 return `<div class="src"><div><b>${esc(String(x.name||x.addon).replace(/\n/g," "))}</b>${n===0&&scoreStream(x)>-900?' <span class="chip cached">Best match</span>':''}<small>${esc(String(x.title||x.description||"").split("\n")[0])}</small></div><span class="chip ${k==="Direct"?"direct":k==="Debrid"?"cached":"lock"}">${k}</span><button class="btn alt" style="margin:0;padding:8px 12px" data-rs="${n}">Play</button></div>`}).join(""):'<p class="meta" style="padding:12px 0">No sources found from your addons for this title.</p>'}
 function isSportsCat(a,c){return["tv","channel","events","sports"].includes(c.type)||/sport|live|event|match|football|soccer|basketball|nba|nfl|nhl|mlb|ufc|mma|f1|racing|tennis|cricket|rugby/i.test(c.id+" "+c.name+" "+a.name)}
-let SV="g";try{SV=localStorage.getItem("ski_sv")||"g"}catch(_){}
 const MG={home:false,sports:false};let KH=0;
 function catKey(a,c){return a.url+"|"+c.type+"|"+c.id}
 const BUILTIN=[{k:"builtin|classics",name:"Silent era and classics",ids:[0,1,2]},{k:"builtin|mystery",name:"Mystery and thrills",ids:[3,4,5]}];
@@ -849,10 +842,8 @@ function paintTeams(){const el=$("#steams");if(!el)return;
 const T=S.teams.map(nz),seen=new Set(),ev=SEV.filter(e=>{const x=evText(e.m);return T.some(t=>x.includes(t))&&!seen.has(e.type+e.m.id)&&seen.add(e.type+e.m.id)}).slice(0,40);
 el.innerHTML=(T.length?(ev.length?schedHtml(ev):'<p class="meta">No upcoming events found for your teams yet.</p>'):'');
 const tp=$("#stpanel");if(tp&&document.activeElement!==$("#tmin"))tp.innerHTML=teamsHtml()}
-function sports(){const _seg=`<div class="sseg"><button class="${SV==="g"?"on":""}" data-sv="g">Games</button><button class="${SV==="s"?"on":""}" data-sv="s">Scores</button></div>`;
-if(SV==="s")return `<h2>Sports</h2>${_seg}<iframe id="scl" class="sclf" src="scoreline.html" title="Scoreline" allow="fullscreen"></iframe>`;
-if(!S.addons.length)return `<h2>Sports</h2>${_seg}<div class="panel"><h3>Add a sports addon</h3><p>Install a Stremio-format addon that offers sports or live events in Settings. Its catalogs show up here.</p><button class="btn alt" data-tab="settings">Open settings</button></div>`;
-return `<h2>Sports</h2>${_seg}<input id="sq" type="search" value="${esc(SQ)}" placeholder="Search events and teams" autocomplete="off" aria-label="Search sports"><div id="sres"></div><div id="stpanel" style="margin-top:12px">${teamsHtml()}</div><div id="steams"></div><div id="srows">${catList("sports").some(x=>x.on)?'':'<p class="meta">No sports catalogs are showing. Tap See more to choose some.</p>'}</div>${manage("sports")}`}
+function sports(){if(!S.addons.length)return `<h2>Sports</h2><div class="panel"><h3>Add a sports addon</h3><p>Install a Stremio-format addon that offers sports or live events in Settings. Its catalogs show up here.</p><button class="btn alt" data-tab="settings">Open settings</button></div>`;
+return `<h2>Sports</h2><input id="sq" type="search" value="${esc(SQ)}" placeholder="Search events and teams" autocomplete="off" aria-label="Search sports"><div id="sres"></div><div id="stpanel" style="margin-top:12px">${teamsHtml()}</div><div id="steams"></div><div id="srows">${catList("sports").some(x=>x.on)?'':'<p class="meta">No sports catalogs are showing. Tap See more to choose some.</p>'}</div>${manage("sports")}`}
 const EVC={};
 async function evPages(x){const k=x.k;if(EVC[k])return EVC[k];let all=[];try{all=(RC[k]=RC[k]||await Ski.catalog(x.a,x.c)).slice()}catch(e){return EVC[k]=[]}
 for(let s=100;s<=300&&all.length>=s;s+=100){try{const r=await Ski.j(x.a.url+"/catalog/"+x.c.type+"/"+encodeURIComponent(x.c.id)+"/skip="+s+".json");const m=r.metas||[];if(!m.length)break;all=all.concat(m)}catch(e){break}}return EVC[k]=all}
@@ -1148,7 +1139,7 @@ $("#nav").innerHTML=tabs.map(t=>`<button data-tab="${t[0]}" aria-current="${S.ta
 $("#hdr").textContent="";if(isTvMode()&&S.pf&&S.pf.name)$("#nav").insertAdjacentHTML("afterbegin",'<div class="navp"><i>'+esc(S.pf.name.charAt(0).toUpperCase())+"</i><b>"+esc(S.pf.name)+"</b></div>");
 $("#app").innerHTML=view!==null?detail():S.tab==="home"?home():S.tab==="search"?search():S.tab==="sports"?sports():S.tab==="tv"?tvTab():S.tab==="vod"?vodTab():S.tab==="discover"?discover():S.tab==="cal"?calendar():S.tab==="lib"?lib():settings();
 if(view===null&&(S.tab==="home"||S.tab==="lib")&&Date.now()-(window.__scanT||0)>30000){window.__scanT=Date.now();setTimeout(()=>scanNew().catch(()=>{}),600)}
-if(view===null&&S.tab==="home")loadRows();else if(view===null&&S.tab==="sports"){if(SV==="s"){setTimeout(()=>{const f=document.getElementById("scl");if(f&&document.body.classList.contains("tv")){try{f.focus();f.contentWindow.focus()}catch(_){}}},300)}else loadSports()}else if(view===null&&S.tab==="tv")tvLoad();else if(view===null&&S.tab==="vod")vodLoad();else if(view===null&&S.tab==="lib"&&CLD.mode==="cloud")cloudLoad();else if(view!==null)loadDetail();
+if(view===null&&S.tab==="home")loadRows();else if(view===null&&S.tab==="sports")loadSports();else if(view===null&&S.tab==="tv")tvLoad();else if(view===null&&S.tab==="vod")vodLoad();else if(view===null&&S.tab==="lib"&&CLD.mode==="cloud")cloudLoad();else if(view!==null)loadDetail();
 }
 
 function queue(a){if(S.simkl.on){S.queue.push(a);clearTimeout(queue.t);queue.t=setTimeout(()=>pushQ().catch(()=>{}),1500)}}
@@ -1568,7 +1559,6 @@ function end(){if(done)return;done=1;b.classList.add("out");setTimeout(()=>b.rem
 const rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 setTimeout(end,rm?700:(function(){try{return S.pf&&S.pf.noboot?400:2700}catch(e){return 2700}})());b.addEventListener("click",end)})();
 document.addEventListener("click",e=>{const b=e.target.closest('nav button[data-tab="yt"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();try{const C=window.Capacitor,P=(C.Plugins&&C.Plugins.SkiWeb)||C.registerPlugin("SkiWeb");P.open({url:isTvMode()?"https://www.youtube.com/tv?hl=en&gl=US":"https://m.youtube.com/",scale:(+pf("ytscale","75"))/100})}catch(_){}},true);
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sv]");if(!b)return;e.preventDefault();SV=b.dataset.sv;try{localStorage.setItem("ski_sv",SV)}catch(_){}render()},true);
 </script>
 </body>
 </html>
