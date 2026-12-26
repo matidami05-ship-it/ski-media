@@ -839,14 +839,15 @@ const live=r.d.getTime()<=now,i=adoptM(r.e.m,r.e.type);
 out+='<button class="schr" data-open="'+i+'"><b class="sct">'+(live?'<span class="schlive">LIVE</span>':esc(r.d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})))+'</b><span class="scn">'+esc(String(r.e.m.name||"").replace(/^[^:]{2,20}:\s+/,""))+'</span></button>'});
 if(und.length){out+='<h3 class="schd">Time not listed</h3>';und.forEach(r=>{const i=adoptM(r.e.m,r.e.type);out+='<button class="schr" data-open="'+i+'"><b class="sct">\u2014</b><span class="scn">'+esc(String(r.e.m.name||"").replace(/^[^:]{2,20}:\s+/,""))+'</span></button>'})}
 return out}
-let LVON=false;
+let LVON=false,LVL=[],LVT=0,LVLAST=0;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-lv]");if(!b)return;const r=LVL[+b.dataset.lv];if(r)b.dataset.open=adoptM(r.e.m,r.e.type)},true);
 function isLiveEv(m,now){const d=evWhen(m);if(d){const t=d.getTime();if(t<=now+10*6e4&&t>now-4*36e5)return true;if(t>now+10*6e4)return false}
 return /\blive\b|in progress|\bLIVE NOW\b|\u{1F534}/iu.test(String(m.name||"")+" "+String(m.description||"")+" "+String(m.releaseInfo||""))}
-function paintLive(){const el=$("#livenow");if(!el)return;if(!LVON){el.innerHTML="";return}
+function paintLive(f){const el=$("#livenow");if(!el)return;const n0=Date.now();if(!f&&n0-LVLAST<1500){clearTimeout(LVT);LVT=setTimeout(()=>paintLive(1),1500);return}LVLAST=n0;if(!LVON){el.innerHTML="";return}
 const now=Date.now(),seen=new Set(),L=SEV.filter(e=>isLiveEv(e.m,now)&&!seen.has(e.type+e.m.id)&&seen.add(e.type+e.m.id)).map(e=>({e,d:evWhen(e.m)})).sort((a,b)=>(a.d?a.d.getTime():0)-(b.d?b.d.getTime():0));
-const _h='<div class="panel"><h3>Live now ('+L.length+')</h3>'+(L.length?L.map(r=>{const i=adoptM(r.e.m,r.e.type);return '<button class="schr" data-open="'+i+'"><b class="sct"><span class="schlive">LIVE</span></b><span class="scn">'+esc(String(r.e.m.name||"").replace(/^[^:]{2,20}:\s+/,""))+'</span></button>'}).join(""):'<p class="meta">'+(SEVLOAD?'Checking every sports source...':'No live matches found right now.')+'</p>')+'</div>';if(el.__h===_h)return;el.__h=_h;const fo=document.activeElement,fk=fo&&fo.closest&&fo.closest('#livenow')&&fo.dataset?fo.dataset.open:null;el.innerHTML=_h;if(fk!=null){const n=el.querySelector('[data-open="'+fk+'"]');if(n)n.focus({preventScroll:true})}}
+const _h='<div class="panel"><h3>Live now ('+L.length+')</h3>'+(L.length?L.map((r,n)=>{return '<button class="schr" data-lv="'+n+'" data-open="-1"><b class="sct"><span class="schlive">LIVE</span></b><span class="scn">'+esc(String(r.e.m.name||"").replace(/^[^:]{2,20}:\s+/,""))+'</span></button>'}).join(""):'<p class="meta">'+(SEVLOAD?'Checking every sports source...':'No live matches found right now.')+'</p>')+'</div>';if(el.__h===_h)return;el.__h=_h;LVL=L;const fo=document.activeElement,fk=fo&&fo.closest&&fo.closest('#livenow')&&fo.dataset?fo.dataset.open:null;el.innerHTML=_h;if(fk!=null){const n=el.querySelector('[data-open="'+fk+'"]');if(n)n.focus({preventScroll:true})}}
 let SEVLOAD=false;
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-livenow]");if(!b)return;LVON=!LVON;if(LVON){SEVLOAD=true;for(const k in EVC)delete EVC[k];for(const k in RC)delete RC[k];loadSports()}paintLive()});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-livenow]");if(!b)return;LVON=!LVON;if(LVON){SEVLOAD=true;for(const k in EVC)delete EVC[k];for(const k in RC)delete RC[k];loadSports()}paintLive(1)});
 function paintTeams(){const el=$("#steams");if(!el)return;paintLive();
 const T=S.teams.map(nz),seen=new Set(),ev=SEV.filter(e=>{const x=evText(e.m);return T.some(t=>x.includes(t))&&!seen.has(e.type+e.m.id)&&seen.add(e.type+e.m.id)}).slice(0,40);
 el.innerHTML=(T.length?(ev.length?schedHtml(ev):'<p class="meta">No upcoming events found for your teams yet.</p>'):'');
