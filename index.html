@@ -863,8 +863,9 @@ async function loadSports(){const t=loadSports.t=(loadSports.t||0)+1,e0=$("#srow
 const seenE=new Set();Promise.all(catList("sports").filter(x=>x.on||isSportsCat(x.a,x.c)).map(async x=>{const L=await evPages(x);if(t!==loadSports.t)return;L.forEach(m=>{if(m&&m.id&&SEV.length<2500&&!seenE.has(x.c.type+m.id)){seenE.add(x.c.type+m.id);SEV.push({m,type:x.c.type})}});paintTeams()})).then(()=>{if(t===loadSports.t){SEVLOAD=false;paintTeams();if(SQ)sportsFind(SQ)}});
 let nRows=0;
 for(const x of catList("sports")){if(!x.on)continue;const k=x.k;
-try{RC[k]=RC[k]||await Ski.catalog(x.a,x.c)}catch(e){continue}
+let _err="";try{RC[k]=RC[k]||await Ski.catalog(x.a,x.c)}catch(e){_err=String(e&&e.message||e).slice(0,80)}
 const el=$("#srows");if(!el||t!==loadSports.t)return;
+if(_err||!(RC[k]||[]).length){if(!el.__bad)el.__bad=0;if(el.__bad++<6)el.insertAdjacentHTML("beforeend",'<p class="meta" style="margin:6px 0">\u26A0 '+esc(x.c.name)+" from "+esc(x.a.name)+": "+esc(_err||"no events listed")+"</p>");continue}
 if(++nRows>(isTvMode()?6:12)){if(nRows===(isTvMode()?7:13))el.insertAdjacentHTML("beforeend",'<p class="meta">More sources are available. Use Live now or search above.</p>');continue}
 el.insertAdjacentHTML("beforeend",`<h2>${esc(x.c.name)} from ${esc(x.a.name)}</h2><div class="row">${RC[k].slice(0,isTvMode()?12:24).map(m=>card(adoptM(m,x.c.type))).join("")}</div>`);paintTeams()}
 const e1=$("#srows");if(e1&&t===loadSports.t){e1.style.minHeight="";KH=0}paintTeams();if(SQ)sportsFind(SQ)}
