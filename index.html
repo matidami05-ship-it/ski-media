@@ -1582,6 +1582,26 @@ function chk(u){if(CK[u]&&Date.now()-CK[u].t<120000)return CK[u].p;const p=(asyn
 async function paint(){const els=[...document.querySelectorAll("[data-adot]")];await Promise.all(els.map(async e=>{const u=e.dataset.adot;if(!u)return;const r=await chk(u);if(!e.isConnected)return;e.className="adot "+(r.ok?"ok":"bad");e.title=r.ok?"Working":"Not working: "+r.why}))}
 let t=null;new MutationObserver(()=>{if(!document.querySelector("[data-adot]:not(.ok):not(.bad)"))return;clearTimeout(t);t=setTimeout(paint,300)}).observe(document.body,{childList:true,subtree:true});
 })();
+
+/* Appearance styles: presets, glass, glow, gradient buttons, animated backdrop */
+(function(){
+const P={aurora:["#06181d","#0d2a31","#123a42","#2de2c4","rgba(45,226,196,.22)","rgba(139,92,246,.20)"],sunset:["#1a0d14","#2a1420","#361a2a","#ff8a5b","rgba(255,138,91,.22)","rgba(236,72,153,.20)"],ocean:["#06121f","#0c2238","#123150","#38bdf8","rgba(56,189,248,.22)","rgba(99,102,241,.18)"],violet:["#0f0a1d","#1a1230","#241942","#a78bfa","rgba(167,139,250,.24)","rgba(236,72,153,.16)"],forest:["#08140e","#10261a","#173523","#4ade80","rgba(74,222,128,.20)","rgba(250,204,21,.12)"],rose:["#170b12","#26141f","#341b2a","#fb7185","rgba(251,113,133,.22)","rgba(251,191,36,.14)"]};
+let css="";for(const k in P){const c=P[k];css+=`html:not([data-theme="light"]) body.pst-${k}{--bg:${c[0]};--panel:${c[1]};--panel2:${c[2]};--blue:${c[3]};--snow:#f1f5f8;--mute:#9db0c2;--line:rgba(255,255,255,.09);color-scheme:dark;--g1:${c[4]};--g2:${c[5]}}`}
+css+=`body[class*="pst-"]::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(40% 35% at 15% 10%,var(--g1),transparent 70%),radial-gradient(45% 40% at 90% 85%,var(--g2),transparent 70%)}
+body[class*="pst-"]{background:var(--bg)}
+body.anim::before{animation:skidrift 28s ease-in-out infinite alternate}@keyframes skidrift{from{transform:translate3d(-4%,-3%,0) scale(1)}to{transform:translate3d(5%,4%,0) scale(1.12)}}
+body.nomo.anim::before,body.tv.anim::before{animation:none}
+body.glass .panel,body.glass nav,body.glass .src,body.glass header{background:rgba(255,255,255,.055)!important;-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(255,255,255,.10)}
+body.gbtn .btn:not(.alt),body.gbtn .direct{background:linear-gradient(135deg,var(--blue),#ff6bd6 160%)}
+body.glow button:focus-visible,body.glow .card:focus-within,body.glow a:focus-visible{box-shadow:0 0 0 2px var(--blue),0 0 26px -2px var(--blue)}
+body.glow nav button[aria-current="true"],body.glow nav button.on{box-shadow:0 0 22px -6px var(--blue)}
+body.lift .card{transition:transform .18s ease}body.lift .card:active{transform:scale(.97)}body.lift .card:hover{transform:translateY(-3px)}
+body.softc .panel,body.softc .card .poster,body.softc .btn{border-radius:calc(var(--pr,14px) + 6px)}`;
+const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+const _lp=lookPanels;lookPanels=function(){return _lp()+'<div class="panel"><h3>Fresh look</h3><p>Pick a colour style and add effects. Works with Dark theme.</p>'+psel("pst","Colour style",[["none","Classic"],["aurora","Aurora"],["sunset","Sunset"],["ocean","Ocean"],["violet","Violet night"],["forest","Forest"],["rose","Rose"]],"none")+pchk("glass","Glass panels (frosted blur)",false)+pchk("gbtn","Gradient buttons",false)+pchk("glow","Glow on selected items",false)+pchk("lift","Cards lift and press",false)+pchk("softc","Extra soft corners",false)+pchk("anim","Slow animated backdrop",false)+'</div>'};
+const _ae=applyExtra;applyExtra=function(){_ae();const f=S.pf||{},b=document.body;[...b.classList].filter(c=>c.indexOf("pst-")===0).forEach(c=>b.classList.remove(c));if(f.pst&&f.pst!=="none")b.classList.add("pst-"+f.pst);["glass","gbtn","glow","lift","softc","anim"].forEach(k=>b.classList.toggle(k,!!f[k]))};
+applyExtra();
+})();
 </script>
 </body>
 </html>
