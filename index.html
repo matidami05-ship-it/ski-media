@@ -486,6 +486,7 @@ S.tmdb=S.tmdb||{on:false,key:""};S.mdb={key:"",lists:[]};S.hideCloud=true;S.simk
 S.debrids=[];
 S.addons=(S.addons||[]).filter(a=>a&&typeof a==="object");S.tab="home";S.upd=S.upd||{token:"",last:0};S.eps=S.eps||{};S.teams=S.teams||[];S.sp=S.sp||{};S.recent=S.recent||[];S.last=S.last||{};S.player=S.player||"vlc";if(S.lang2===undefined)S.lang2="pl";S.cv=S.cv||{home:{},sports:Object.assign({},S.sp)};S.ord=S.ord||{home:[],sports:[]};S.iptv=S.iptv||{lists:[],fav:[],act:0,grp:"All"};S.pos=S.pos||{};if(!S.pl2){S.pl2=1;if(S.player==="vlc")S.player="ski"}S.extra=S.extra||[];S.extra.forEach(o=>{CAT.push(o);META[o.id]={r:0,rt:0,gen:[],dir:"Unknown",cast:[]}});
 function save(){try{localStorage.setItem("ski",JSON.stringify(S))}catch(e){}}
+let _sst=0;function saveSoon(){clearTimeout(_sst);_sst=setTimeout(save,2000)}
 let view=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -747,7 +748,7 @@ const ids=mk(j.movies,"movie").concat(mk(j.shows,"series")).slice(0,40);if(!ids.
 el.insertAdjacentHTML("beforeend",`<h2>${esc(L.name||L.s)} <small class="by">MDBList</small></h2><div class="row">${ids.map(i=>card(i)).join("")}</div>`)}}
 function adoptM(m,type){const id="addon"+type+m.id;let i=CAT.findIndex(c=>c.id===id);
 if(i<0){const o={id,aid:m.id,type,t:m.name||"Untitled",y:String(m.releaseInfo||m.year||"").slice(0,4),d:m.description||"No description.",g:[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%6,poster:/^https?:/.test(m.poster||"")?m.poster:""};
-CAT.push(o);META[id]={r:0,rt:0,gen:[],dir:"Unknown",cast:[]};S.extra.push(o);save();i=CAT.length-1}return i}
+CAT.push(o);META[id]={r:0,rt:0,gen:[],dir:"Unknown",cast:[]};S.extra.push(o);saveSoon();i=CAT.length-1}return i}
 const SPOT={items:[],idx:0,tm:0,t:0,hold:0};
 function spotAdd(o){const c=CAT[o.i];if(!c)return;const k=(c.t||"").toLowerCase();if(SPOT.items.some(z=>(CAT[z.i].t||"").toLowerCase()===k))return;if(SPOT.items.length>=10)return;SPOT.items.push(o);spotDraw()}
 async function spotTmdb(){if(!S.tmdb.on||SPOT.tm)return;SPOT.tm=1;try{const r=await(await fetch("https://api.themoviedb.org/3/trending/all/week?api_key="+encodeURIComponent(S.tmdb.key))).json();
@@ -859,11 +860,13 @@ const EVC={};
 async function evPages(x){const k=x.k;if(EVC[k])return EVC[k];let all=[];try{all=(RC[k]=RC[k]||await Ski.catalog(x.a,x.c)).slice()}catch(e){return EVC[k]=[]}
 for(let s=100;s<=300&&all.length>=s;s+=100){try{const r=await Ski.j(x.a.url+"/catalog/"+x.c.type+"/"+encodeURIComponent(x.c.id)+"/skip="+s+".json");const m=r.metas||[];if(!m.length)break;all=all.concat(m)}catch(e){break}}return EVC[k]=all}
 async function loadSports(){const t=loadSports.t=(loadSports.t||0)+1,e0=$("#srows");if(e0&&KH)e0.style.minHeight=KH+"px";SEV.length=0;
-const seenE=new Set();Promise.all(catList("sports").filter(x=>x.on||isSportsCat(x.a,x.c)).map(async x=>{const L=await evPages(x);if(t!==loadSports.t)return;L.forEach(m=>{if(m&&m.id&&!seenE.has(x.c.type+m.id)){seenE.add(x.c.type+m.id);SEV.push({m,type:x.c.type})}});paintTeams()})).then(()=>{if(t===loadSports.t){SEVLOAD=false;paintTeams();if(SQ)sportsFind(SQ)}});
+const seenE=new Set();Promise.all(catList("sports").filter(x=>x.on||isSportsCat(x.a,x.c)).map(async x=>{const L=await evPages(x);if(t!==loadSports.t)return;L.forEach(m=>{if(m&&m.id&&SEV.length<2500&&!seenE.has(x.c.type+m.id)){seenE.add(x.c.type+m.id);SEV.push({m,type:x.c.type})}});paintTeams()})).then(()=>{if(t===loadSports.t){SEVLOAD=false;paintTeams();if(SQ)sportsFind(SQ)}});
+let nRows=0;
 for(const x of catList("sports")){if(!x.on)continue;const k=x.k;
 try{RC[k]=RC[k]||await Ski.catalog(x.a,x.c)}catch(e){continue}
 const el=$("#srows");if(!el||t!==loadSports.t)return;
-el.insertAdjacentHTML("beforeend",`<h2>${esc(x.c.name)} from ${esc(x.a.name)}</h2><div class="row">${RC[k].slice(0,30).map(m=>card(adoptM(m,x.c.type))).join("")}</div>`);paintTeams()}
+if(++nRows>(isTvMode()?6:12)){if(nRows===(isTvMode()?7:13))el.insertAdjacentHTML("beforeend",'<p class="meta">More sources are available. Use Live now or search above.</p>');continue}
+el.insertAdjacentHTML("beforeend",`<h2>${esc(x.c.name)} from ${esc(x.a.name)}</h2><div class="row">${RC[k].slice(0,isTvMode()?12:24).map(m=>card(adoptM(m,x.c.type))).join("")}</div>`);paintTeams()}
 const e1=$("#srows");if(e1&&t===loadSports.t){e1.style.minHeight="";KH=0}paintTeams();if(SQ)sportsFind(SQ)}
 async function sportsFind(q){const el=$("#sres");if(!el)return;q=q.trim();SQ=q;if(q.length<2){el.innerHTML="";return}
 const lq=q.toLowerCase(),seen=new Set(),res=[];
